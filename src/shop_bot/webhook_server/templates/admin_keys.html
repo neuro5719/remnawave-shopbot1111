@@ -1,0 +1,1405 @@
+{% extends "base.html" %}
+
+{% block title %}Ключи - Remnawave Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1 class="page-title">Ключи</h1>
+        <p class="page-subtitle">Просмотр, создание, удаление и редактирование комментариев</p>
+    </div>
+</div>
+
+<!-- Create Key Form -->
+<div class="modern-card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Создание ключа</h3>
+            <p class="card-subtitle">Создайте новый VPN ключ для пользователя</p>
+        </div>
+    </div>
+    <div class="card-content">
+        <form action="{{ url_for('create_key_ajax_route') }}" method="post" id="create-key-form" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="mode" id="create_mode" value="personal" />
+            
+            <div class="form-group">
+                <label class="form-label">Тип ключа</label>
+                <div class="mode-switch" id="mode_switch">
+                    <button type="button" class="mode-btn active" data-mode="personal">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Персональный ключ
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="gift">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 12v10H4V12"/>
+                            <path d="M2 7h20v5H2z"/>
+                            <path d="M12 22V7"/>
+                            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+                            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+                        </svg>
+                        Подарочный ключ
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="mode-section mode-personal form-group">
+                    <label class="form-label" for="user_id">Пользователь</label>
+                    <input class="form-input" id="user_id" name="user_id" placeholder="ID или @username" value="" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="host_name">Хост</label>
+                    <div class="soft-select" id="host_softselect" data-target="host_name">
+                        <button type="button" class="soft-select-toggle" id="host_name_toggle">Выберите хост...</button>
+                        <div class="soft-select-menu" id="host_name_menu"></div>
+                        <select class="form-select select-soft" id="host_name" name="host_name" required>
+                            <option value="" selected disabled>Выберите хост...</option>
+                            {% for h in hosts %}
+                            <option value="{{ h.host_name }}" data-inbound="{{ h.host_inbound_id }}">{{ h.host_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="inbound_id">Inbound ID</label>
+                    <input class="form-input" type="text" id="inbound_id" placeholder="—" readonly />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="mode-section mode-personal form-group">
+                    <label class="form-label" for="key_email">Email ключа</label>
+                    <input class="form-input" type="email" id="key_email" name="key_email" placeholder="user@bot.local" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="plan_select">Тариф</label>
+                    <div class="plan-selector">
+                        <div class="soft-select" id="plan_softselect" data-target="plan_select">
+                            <button type="button" class="soft-select-toggle" id="plan_select_toggle">— Не выбран —</button>
+                            <div class="soft-select-menu" id="plan_select_menu"></div>
+                            <select class="form-select select-soft" id="plan_select">
+                                <option value="">— Не выбран —</option>
+                            </select>
+                        </div>
+                        <div class="plan-price" id="plan_price">— RUB</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="custom_days">Дней</label>
+                    <input class="form-input" type="number" id="custom_days" min="1" placeholder="например, 30" />
+                </div>
+            </div>
+
+            <div class="mode-section mode-personal form-group">
+                <label class="form-label" for="expiry_date">Истекает</label>
+                <div class="expiry-controls">
+                    <input class="form-input expiry-input" type="text" id="expiry_date" name="expiry_date" placeholder="Выберите дату" />
+                    <div class="preset-buttons">
+                        <button class="btn btn-sm btn-secondary" type="button" data-preset="30">+30</button>
+                        <button class="btn btn-sm btn-secondary" type="button" data-preset="90">+90</button>
+                        <button class="btn btn-sm btn-secondary" type="button" data-preset="180">+180</button>
+                        <button class="btn btn-sm btn-secondary" type="button" data-preset="365">+365</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mode-section mode-gift form-group" style="display: none;">
+                <div class="alert alert-info">
+                    Будет создан <strong>подарочный ключ</strong> на выбранном хосте Remnawave. Email для ключа сгенерируется автоматически и отобразится после создания.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="comment">Комментарий</label>
+                <textarea class="form-textarea" id="comment" name="comment" rows="2" placeholder="Необязательный комментарий"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="btn-submit-create">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        <path d="M12 6v6l4-2"/>
+                    </svg>
+                    Создать ключ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Keys Table -->
+<div class="modern-card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Список ключей</h3>
+            <p class="card-subtitle">Управление VPN ключами пользователей</p>
+        </div>
+        <div class="header-actions">
+            <form action="{{ url_for('sweep_expired_keys_route') }}" method="post" data-confirm="Удалить все истёкшие ключи? Это действие необратимо.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-warning" title="Удалить истёкшие">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        <line x1="10" y1="11" x2="10" y2="17"/>
+                        <line x1="14" y1="11" x2="14" y2="17"/>
+                    </svg>
+                    Удалить истёкшие
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="card-content">
+        <div class="table-container">
+            <table class="modern-table keys-table">
+                <thead>
+                    <tr>
+                        <th class="col-id">ID</th>
+                        <th class="col-user">Пользователь</th>
+                        <th class="col-host">Хост</th>
+                        <th class="col-email">Email</th>
+                        <th class="col-uuid">UUID</th>
+                        <th class="col-expiry">Истекает</th>
+                        <th class="col-created">Создан</th>
+                        <th class="col-actions">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="keys-tbody" data-fetch-url="{{ url_for('admin_keys_table_partial') }}" data-fetch-interval="10000">
+                    {% for k in keys %}
+                    <tr class="key-row">
+                        <td class="col-id">
+                            <div class="key-id">
+                                <span class="key-number">#{{ k.key_id }}</span>
+                                <span class="user-id">{{ k.user_id }}</span>
+                            </div>
+                        </td>
+                        <td class="col-user">
+                            <div class="user-info">
+                                <span class="user-id">{{ k.user_id }}</span>
+                            </div>
+                        </td>
+                        <td class="col-host">
+                            <div class="host-badge">
+                                <span class="host-icon">🔗</span>
+                                <span class="host-name">{{ k.host_name }}</span>
+                            </div>
+                        </td>
+                        <td class="col-email">
+                            <div class="email-container">
+                                <span class="email-text">{{ k.key_email }}</span>
+                            </div>
+                        </td>
+                        <td class="col-uuid">
+                            <div class="uuid-container">
+                                <code class="uuid-text">{{ k.remnawave_user_uuid }}</code>
+                            </div>
+                        </td>
+                        <td class="col-expiry">
+                            <div class="date-container">
+                                <span class="date-text">{{ k.expiry_date or '—' }}</span>
+                            </div>
+                        </td>
+                        <td class="col-created">
+                            <div class="date-container">
+                                <span class="date-text">{{ k.created_date or '—' }}</span>
+                            </div>
+                        </td>
+                        <td class="col-actions">
+                            <div class="action-buttons">
+                                <form action="{{ url_for('delete_key_route', key_id=k.key_id) }}" method="post" data-confirm="Удалить ключ #{{ k.key_id }}?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Удалить ключ">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3,6 5,6 21,6"/>
+                                            <path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+                                            <line x1="10" y1="11" x2="10" y2="17"/>
+                                            <line x1="14" y1="11" x2="14" y2="17"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="comment-row">
+                        <td colspan="8">
+                            <div class="comment-section">
+                                <form class="comment-form" action="{{ url_for('update_key_comment_route', key_id=k.key_id) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <div class="comment-input-group">
+                                        <input class="form-input comment-input" type="text" name="comment" value="{{ k.comment or '' }}" placeholder="Комментарий к ключу" />
+                                        <button class="btn btn-sm btn-secondary" type="submit">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                                <polyline points="17,21 17,13 7,13 7,21"/>
+                                                <polyline points="7,3 7,8 15,8"/>
+                                            </svg>
+                                            Сохранить
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<script>
+  (function(){
+    // Полный список пользователей -> построим карту @username -> telegram_id на клиенте
+    const USERS = JSON.parse(String.raw`{{ users | tojson | safe }}`);
+    const USER_MAP = {};
+    try {
+      (USERS || []).forEach(u => {
+        if (u && u.username) {
+          USER_MAP['@' + String(u.username).toLowerCase()] = u.telegram_id;
+        }
+      });
+    } catch(_) {}
+
+    const form = document.getElementById('create-key-form');
+    const submitBtn = document.getElementById('btn-submit-create');
+    if (!form || !submitBtn) return;
+
+    // Блокируем Enter, чтобы браузер не сабмитил форму нативно
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); }
+    });
+
+    const STORAGE_KEY = 'admin_keys_form';
+    const stateFields = ['mode','user_id','host_name','key_email','plan_select','custom_days','expiry_date','token','activation_limit','token_expires','comment'];
+    function saveState(){
+      const state = {};
+      stateFields.forEach(name => {
+        const el = document.getElementById(name === 'mode' ? 'create_mode' : name);
+        if (el) state[name] = el.value;
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(_){ }
+    }
+    function restoreState(){
+      let state = {};
+      try {
+        state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      } catch(_){ state = {}; }
+      stateFields.forEach(name => {
+        const el = document.getElementById(name === 'mode' ? 'create_mode' : name);
+        if (el && state[name] != null) {
+          el.value = state[name];
+        }
+      });
+      return state;
+    }
+    const restoredState = restoreState();
+    form.addEventListener('input', saveState);
+    form.addEventListener('change', saveState);
+
+    // Префил из query ?user_id=
+    try {
+      const params = new URLSearchParams(location.search);
+      const uid = params.get('user_id');
+      if (uid) {
+        const el = document.getElementById('user_id');
+        if (el) el.value = uid;
+      }
+    } catch(_) {}
+
+    // После восстановления — если есть выбранный хост, сразу отобразить inbound и загрузить тарифы
+    const hostSel = document.getElementById('host_name');
+    const inboundEl = document.getElementById('inbound_id');
+    const planSel = document.getElementById('plan_select');
+    const priceEl = document.getElementById('plan_price');
+    const expiryInput = document.getElementById('expiry_date');
+    const daysInput = document.getElementById('custom_days');
+    const emailInput = document.getElementById('key_email');
+    const userInput = document.getElementById('user_id');
+    const modeInput = document.getElementById('create_mode');
+    const tokenInput = document.getElementById('token');
+    const activationInput = document.getElementById('activation_limit');
+    const tokenExpiresInput = document.getElementById('token_expires');
+
+    // Утилита для ручного обновления контейнера с data-fetch-url (без перезагрузки страницы)
+    async function refreshContainerById(id){
+      try{
+        const el = document.getElementById(id);
+        if (!el) return;
+        const url = el.getAttribute('data-fetch-url');
+        if (!url) return;
+        const resp = await fetch(url, { headers: { 'Accept': 'text/html' }, cache: 'no-store', credentials: 'same-origin' });
+        if (!resp.ok) return;
+        const html = await resp.text();
+        if (html && html !== el.innerHTML) { el.innerHTML = html; }
+      }catch(_){ }
+    }
+
+    // ---- Soft Select helpers ----
+    function buildSoftSelect(selectEl, toggleEl, menuEl, placeholder){
+      if (!selectEl || !toggleEl || !menuEl) return;
+      // Render items
+      menuEl.innerHTML = '';
+      const opts = Array.from(selectEl.options || []);
+      opts.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'soft-select-item' + (opt.selected ? ' is-active' : '');
+        div.dataset.value = opt.value;
+        div.textContent = opt.textContent || '';
+        div.addEventListener('click', () => {
+          selectEl.value = opt.value;
+          // Update active visuals
+          menuEl.querySelectorAll('.soft-select-item').forEach(el => el.classList.remove('is-active'));
+          div.classList.add('is-active');
+          // Update toggle text
+          toggleEl.textContent = opt.textContent || placeholder || '';
+          // Close
+          toggleEl.closest('.soft-select')?.classList.remove('open');
+          // Fire native change for existing logic
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          // Если это хост — сразу обновим inbound
+          if (selectEl.id === 'host_name') { try { updateInbound(); } catch(_){} }
+        });
+        menuEl.appendChild(div);
+      });
+      // Set initial toggle text
+      const selOpt = opts.find(o => o.selected) || opts[0];
+      toggleEl.textContent = (selOpt && selOpt.textContent) || placeholder || '';
+      // Toggle open/close (меню переносим в body и позиционируем фиксировано)
+      const wrap = toggleEl.closest('.soft-select');
+      function placeMenu() {
+        const r = toggleEl.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        const menuHeight = 300; // max-height from CSS
+        
+        let top = r.bottom + 6;
+        let left = r.left;
+        
+        // Check if menu would go off screen
+        if (top + menuHeight > viewportHeight) {
+          top = r.top - menuHeight - 6;
+        }
+        
+        // Check if menu would go off right edge
+        if (left + 300 > window.innerWidth) {
+          left = window.innerWidth - 320;
+        }
+        
+        // Ensure menu doesn't go off left edge
+        if (left < 10) {
+          left = 10;
+        }
+        
+        menuEl.style.position = 'fixed';
+        menuEl.style.left = `${Math.round(left)}px`;
+        menuEl.style.top = `${Math.round(top)}px`;
+        menuEl.style.width = '300px';
+        menuEl.style.zIndex = '1065';
+      }
+      function openMenu(){
+        if (menuEl.parentElement !== document.body) {
+          document.body.appendChild(menuEl);
+        }
+        placeMenu();
+        wrap.classList.add('open');
+        menuEl.style.display = 'block';
+        window.addEventListener('scroll', placeMenu, true);
+        window.addEventListener('resize', placeMenu, true);
+      }
+      function closeMenu(){
+        wrap.classList.remove('open');
+        menuEl.style.display = 'none';
+        // Вернём меню обратно в обёртку, чтобы не терять контекст
+        if (menuEl.parentElement === document.body) {
+          wrap.appendChild(menuEl);
+        }
+        window.removeEventListener('scroll', placeMenu, true);
+        window.removeEventListener('resize', placeMenu, true);
+      }
+      toggleEl.onclick = (e) => {
+        e.stopPropagation();
+        if (wrap.classList.contains('open')) closeMenu(); else openMenu();
+      };
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+    }
+    function initSoftSelect(selectId, placeholder){
+      const sel = document.getElementById(selectId);
+      const wrap = document.querySelector(`.soft-select[data-target="${selectId}"]`);
+      if (!sel || !wrap) return;
+      const toggle = wrap.querySelector('.soft-select-toggle');
+      const menu = wrap.querySelector('.soft-select-menu');
+      buildSoftSelect(sel, toggle, menu, placeholder);
+      // Sync when value changes externally
+      sel.addEventListener('change', () => buildSoftSelect(sel, toggle, menu, placeholder));
+      // При инициализации: если это хост — проставим inbound сразу
+      if (selectId === 'host_name') { try { updateInbound(); } catch(_){} }
+      // Esc для закрытия
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const w = toggle.closest('.soft-select'); if (w?.classList.contains('open')) w.classList.remove('open'); menu.style.display='none'; }});
+    }
+    function refreshSoftSelect(selectId, placeholder){
+      const sel = document.getElementById(selectId);
+      const wrap = document.querySelector(`.soft-select[data-target="${selectId}"]`);
+      if (!sel || !wrap) return;
+      const toggle = wrap.querySelector('.soft-select-toggle');
+      const menu = wrap.querySelector('.soft-select-menu');
+      buildSoftSelect(sel, toggle, menu, placeholder);
+      if (selectId === 'host_name') { try { updateInbound(); } catch(_){} }
+    }
+
+    function setExpiryDays(days){
+      if (!expiryInput) return;
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days || 0));
+      const pad = n => String(n).padStart(2,'0');
+      const val = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      expiryInput.value = val;
+      if (window.flatpickr && expiryInput._flatpickr) {
+        expiryInput._flatpickr.setDate(val, true, 'Y-m-d H:i');
+      }
+    }
+
+    function updateInbound() {
+      if (!hostSel || !inboundEl) return;
+      let opt = hostSel.options[hostSel.selectedIndex];
+      if ((!opt || !opt.getAttribute) && hostSel.value) {
+        // Поищем option по value вручную
+        opt = Array.from(hostSel.options || []).find(o => String(o.value) === String(hostSel.value));
+      }
+      inboundEl.value = (opt && opt.getAttribute('data-inbound')) ? opt.getAttribute('data-inbound') : '—';
+    }
+    async function loadPlansAndRestore() {
+      if (!hostSel || !planSel) return;
+      const host = hostSel.value;
+      if (!host) { planSel.innerHTML = '<option value="">— Не выбран —</option>'; planSel.disabled = true; return; }
+      planSel.disabled = true;
+      planSel.innerHTML = '<option value="">Загрузка...</option>';
+      try {
+        const res = await fetch(`{{ url_for('admin_get_plans_for_host_json', host_name='__HOST__') }}`.replace('__HOST__', encodeURIComponent(host)));
+        const d = await res.json();
+        const items = (d && d.ok && d.items) ? d.items : [];
+        const saved = (JSON.parse(localStorage.getItem('admin_keys_form')||'{}')||{}).plan_select;
+        // Важно: value должен быть уникальным -> используем plan_id, а months/price кладём в data-атрибуты
+        planSel.innerHTML = '<option value="">— Не выбран —</option>' + items.map(p => `<option value="${p.plan_id}" data-months="${p.months}" data-price="${p.price||0}">${p.plan_name} (${p.months} мес.) — ${Number(p.price||0).toFixed(0)} RUB</option>`).join('');
+        planSel.disabled = false;
+        // восстановим выбранный тариф, если есть
+        if (saved) {
+          planSel.value = saved;
+          const opt = planSel.options[planSel.selectedIndex];
+          const price = opt ? Number(opt.getAttribute('data-price')||0) : 0;
+          if (priceEl) priceEl.textContent = saved ? `${price.toFixed(0)} RUB` : '— RUB';
+          const months = opt ? Number(opt.getAttribute('data-months')||0) : 0;
+          if (months > 0) setExpiryDays(months * 30);
+        } else if (priceEl) { priceEl.textContent = '— RUB'; }
+        // обновим мягкий селектор тарифа
+        refreshSoftSelect('plan_select', '— Не выбран —');
+      } catch(_) {
+        planSel.innerHTML = '<option value="">— Не выбран —</option>';
+        planSel.disabled = false;
+        if (priceEl) priceEl.textContent = '— RUB';
+      }
+    }
+    // Инициализация после восстановления
+    if (hostSel && hostSel.value) {
+      try { updateInbound(); } catch(_){}
+      loadPlansAndRestore();
+    }
+    // Инициализируем soft-select-обёртки
+    initSoftSelect('host_name', 'Выберите хост...');
+    initSoftSelect('plan_select', '— Не выбран —');
+
+    // ---- Подсказки для пользователя (ID / @username) ----
+    function initUserSuggest(){
+      const input = document.getElementById('user_id');
+      if (!input) return;
+      let menu = document.createElement('div');
+      menu.className = 'soft-select-menu';
+      menu.style.position = 'fixed';
+      menu.style.display = 'none';
+      document.body.appendChild(menu);
+
+      function place(){
+        const r = input.getBoundingClientRect();
+        menu.style.left = `${Math.round(r.left)}px`;
+        menu.style.top = `${Math.round(r.bottom + 6)}px`;
+        menu.style.width = `${Math.round(r.width)}px`;
+        menu.style.zIndex = '1065';
+      }
+      function close(){ menu.style.display='none'; }
+      function open(){ place(); menu.style.display='block'; }
+
+      function render(list){
+        menu.innerHTML='';
+        list.slice(0, 8).forEach(u => {
+          const item = document.createElement('div');
+          item.className='soft-select-item';
+          const username = u.username ? '@'+String(u.username) : '—';
+          item.innerHTML = `<div style="font-weight:600">${u.telegram_id}</div><div style="opacity:.75">${username}</div>`;
+          item.onclick = async ()=>{
+            input.value = String(u.telegram_id);
+            close();
+            try { await normalizeUserId(); await maybeGenEmail(); } catch(_){ }
+          };
+          menu.appendChild(item);
+        });
+        if (list.length===0){
+          const none=document.createElement('div');
+          none.className='soft-select-item';
+          none.style.opacity='.7';
+          none.textContent='Ничего не найдено';
+          menu.appendChild(none);
+        }
+      }
+
+      function applyFilter(){
+        const q = String(input.value||'').trim().toLowerCase();
+        if (!q){ close(); return; }
+        const arr = (USERS||[]).filter(u=>{
+          const idm = String(u.telegram_id||'').includes(q);
+          const unm = (u.username?('@'+String(u.username).toLowerCase()):'').includes(q);
+          return idm || unm;
+        });
+        render(arr);
+        open();
+      }
+
+      input.addEventListener('focus', ()=>{ applyFilter(); });
+      input.addEventListener('input', ()=>{ applyFilter(); });
+      window.addEventListener('scroll', place, true);
+      window.addEventListener('resize', place, true);
+      document.addEventListener('click', (e)=>{ if (!menu.contains(e.target) && e.target!==input) close(); });
+      document.addEventListener('keydown', (e)=>{ if (e.key==='Escape') close(); });
+    }
+    initUserSuggest();
+
+    // Нормализация user_id: если введён @username — конвертировать в telegram_id
+    async function normalizeUserId(){
+      if (!userInput) return;
+      const raw = String(userInput.value||'').trim();
+      if (!raw) return;
+      if (!/^[0-9]+$/.test(raw)) {
+        const key = raw.startsWith('@') ? raw.toLowerCase() : ('@'+raw.toLowerCase());
+        if (USER_MAP[key]) {
+          userInput.value = String(USER_MAP[key]);
+          try { localStorage.setItem('admin_keys_form', JSON.stringify({ ...JSON.parse(localStorage.getItem('admin_keys_form')||'{}'), user_id: userInput.value })); } catch(_){ }
+        }
+      }
+    }
+
+    // Автогенерация email
+    async function maybeGenEmail(){
+      if (!emailInput || !userInput) return;
+      const userId = userInput.value && String(userInput.value).trim();
+      if (!userId) return;
+      try {
+        const res = await fetch(`{{ url_for('generate_key_email_route') }}?user_id=${encodeURIComponent(userId)}`);
+        const data = await res.json();
+        if (data && data.ok && data.email) { emailInput.value = data.email; }
+      } catch(_) {}
+    }
+    if (userInput) {
+      userInput.addEventListener('blur', async ()=>{ await normalizeUserId(); await maybeGenEmail(); });
+      userInput.addEventListener('change', async ()=>{ await normalizeUserId(); await maybeGenEmail(); });
+      // генерация при загрузке
+      (async ()=>{ await normalizeUserId(); await maybeGenEmail(); })();
+    }
+
+    // Обработчики для тарифов/дней/пресетов
+    if (planSel) {
+      planSel.addEventListener('change', () => {
+        const opt = planSel.options[planSel.selectedIndex];
+        const months = opt ? Number(opt.getAttribute('data-months')||0) : 0;
+        if (months > 0) setExpiryDays(months * 30);
+        const price = opt ? Number(opt.getAttribute('data-price')||0) : 0;
+        if (priceEl) priceEl.textContent = `${price.toFixed(0)} RUB`;
+      });
+    }
+    if (daysInput) {
+      daysInput.addEventListener('input', () => {
+        const days = Number(daysInput.value || 0);
+        if (days > 0) setExpiryDays(days);
+      });
+    }
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const add = Number(btn.getAttribute('data-preset')) || 0;
+        if (add > 0) setExpiryDays(add);
+      });
+    });
+
+    // Обновление inbound и загрузка тарифов по изменению хоста
+    if (hostSel && inboundEl) {
+      hostSel.addEventListener('change', () => {
+        updateInbound();
+        loadPlansAndRestore();
+      });
+    }
+
+    async function doSubmit(){
+      // Обновим email перед сабмитом, чтобы гарантированно был сгенерирован под текущего пользователя
+      await (async ()=>{ try { await maybeGenEmail(); } catch(_){} })();
+      submitBtn.disabled = true; submitBtn.textContent = 'Создаю...';
+      try {
+        const fd = new FormData(form);
+        // Вручную добавим текущий режим (input[type=hidden] может быть выключен при d-none)
+        if (modeInput) fd.set('mode', modeInput.value || 'personal');
+        const res = await fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json().catch(()=>({ok:false}));
+        if (data && data.ok) {
+          try { window.showToast('success', 'Ключ создан'); } catch(_){ }
+          // Динамически добавим строку в таблицу ключей без перезагрузки
+          try {
+            const tbody = document.querySelector('table.table tbody');
+            if (tbody) {
+              const mode = String(document.getElementById('create_mode')?.value||'personal');
+              const uid = mode === 'gift' ? '—' : String(document.getElementById('user_id')?.value||'');
+              const host = String(document.getElementById('host_name')?.value||'');
+              const email = String((data && data.email) || document.getElementById('key_email')?.value || '');
+              const uuid = String(data.uuid || '');
+              const expMs = Number(data.expiry_ms||0);
+              const dt = expMs ? new Date(expMs) : null;
+              const two = n => String(n).padStart(2,'0');
+              const expStr = dt ? `${dt.getFullYear()}-${two(dt.getMonth()+1)}-${two(dt.getDate())} ${two(dt.getHours())}:${two(dt.getMinutes())}` : '';
+              const now = new Date();
+              const createdStr = `${now.getFullYear()}-${two(now.getMonth()+1)}-${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`;
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>#${data.key_id||''}</td>
+                <td>${uid}</td>
+                <td>${host}</td>
+                <td>${email}</td>
+                <td class="text-truncate" style="max-width:180px">${uuid}</td>
+                <td>${expStr}</td>
+                <td>${createdStr}</td>
+                <td><span class="text-secondary">—</span></td>
+              `;
+              tbody.prepend(tr);
+            }
+          } catch(_){}
+          // Также сразу подтянем серверный partial, чтобы таблица была в актуальном состоянии
+          try { await refreshContainerById('keys-tbody'); } catch(_){ }
+        } else {
+          try { window.showToast('danger', 'Не удалось создать ключ'); } catch(_){ }
+        }
+      } catch (err) {
+        try { window.showToast('danger', 'Ошибка при создании ключа'); } catch(_){ }
+      } finally {
+        submitBtn.disabled = false; submitBtn.textContent = 'Создать';
+      }
+    }
+
+    // --- Переключение режимов (персональный / подарочный токен)
+    const modeSwitch = document.getElementById('mode_switch');
+    const modeSections = document.querySelectorAll('.mode-section');
+    function applyMode(mode){
+      if (modeInput) modeInput.value = mode;
+      modeSections.forEach(section => {
+        const isCurrent = section.classList.contains(`mode-${mode}`);
+        section.classList.toggle('d-none', !isCurrent);
+        section.querySelectorAll('input, textarea, select').forEach(input => {
+          if (!input.getAttribute('data-static-required')) {
+            input.required = isCurrent && input.dataset.required === 'true';
+          }
+        });
+      });
+      if (modeSwitch) {
+        modeSwitch.querySelectorAll('[data-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+        });
+      }
+      // Персональный режим требует user_id, подарочный — нет
+      if (userInput) userInput.required = (mode === 'personal');
+      if (emailInput) emailInput.required = false;
+      saveState();
+    }
+    if (modeSwitch) {
+      modeSwitch.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyMode(btn.getAttribute('data-mode') || 'personal');
+        });
+      });
+    }
+    applyMode(restoredState.mode || (modeInput?.value || 'personal'));
+
+    submitBtn.addEventListener('click', doSubmit);
+  })();
+</script>
+
+
+
+
+
+<script>
+  // Обработчик модалки изменения срока действия
+  (function(){
+    function getCsrf(){
+      const m = document.querySelector('meta[name="csrf-token"]');
+      return m ? m.getAttribute('content') : '';
+    }
+    const modalEl = document.getElementById('expiryModal');
+    const inputEl = document.getElementById('expiryDelta');
+    const saveBtn = document.getElementById('expirySaveBtn');
+    let currentKeyId = null;
+
+    document.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.btn-open-expiry');
+      if (!btn) return;
+      currentKeyId = btn.getAttribute('data-key-id');
+      inputEl.value = '';
+      try { new bootstrap.Modal(modalEl).show(); } catch(_){ }
+    });
+
+    async function doSave(){
+      const val = String(inputEl.value||'').trim();
+      if (!currentKeyId || !val) { try { window.showToast('warning', 'Введите количество дней'); } catch(_){ } return; }
+      const delta = Number(val);
+      if (!Number.isFinite(delta) || Math.abs(delta) > 3650) { try { window.showToast('warning', 'Некорректное значение'); } catch(_){ } return; }
+      const url = `{{ url_for('adjust_key_expiry_route', key_id=0) }}`.replace('/0/', `/${encodeURIComponent(currentKeyId)}/`);
+      const fd = new FormData();
+      fd.append('csrf_token', getCsrf());
+      fd.append('delta_days', String(delta));
+      saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...';
+      try{
+        const resp = await fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' });
+        if (resp.ok) {
+          // Try to update the expiry cell immediately for better UX
+          try {
+            const data = await resp.json().catch(()=>null);
+            const ms = data && data.new_expiry_ms ? Number(data.new_expiry_ms) : 0;
+            if (ms > 0) {
+              const dt = new Date(ms);
+              const two = n => String(n).padStart(2,'0');
+              const expStr = `${dt.getFullYear()}-${two(dt.getMonth()+1)}-${two(dt.getDate())} ${two(dt.getHours())}:${two(dt.getMinutes())}`;
+              const btn = document.querySelector(`.btn-open-expiry[data-key-id="${CSS.escape(String(currentKeyId))}"]`);
+              if (btn) {
+                const tr = btn.closest('tr');
+                if (tr) {
+                  // expiry cell is the 6th column (0-based index 5)
+                  const cell = tr.querySelectorAll('td')[5];
+                  if (cell) cell.textContent = expStr;
+                }
+              }
+            }
+          } catch(_){ }
+          try { bootstrap.Modal.getInstance(modalEl)?.hide(); } catch(_){ }
+          try { window.showToast('success', 'Срок обновлён'); } catch(_){ }
+          try { await refreshContainerById('keys-tbody'); } catch(_){ }
+        } else {
+          let msg = 'Не удалось обновить срок';
+          try { const data = await resp.json(); if (data && data.error) msg += `: ${data.error}`; } catch(_){}
+          try { window.showToast('danger', msg); } catch(_){ }
+        }
+      }catch(_){ try { window.showToast('danger', 'Ошибка сети'); } catch(__){} }
+      finally { saveBtn.disabled = false; saveBtn.textContent = 'Сохранить'; }
+    }
+    if (saveBtn) saveBtn.addEventListener('click', doSave);
+  })();
+</script>
+
+
+
+<script>
+  (function(){
+    const modalEl = document.getElementById('commentModal');
+    const inputEl = document.getElementById('commentInput');
+    const saveBtn = document.getElementById('commentSaveBtn');
+    let currentKeyId = null;
+
+    function getCsrf(){
+      const m = document.querySelector('meta[name="csrf-token"]');
+      return m ? m.getAttribute('content') : '';
+    }
+
+    document.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.btn-edit-comment');
+      if (!btn) return;
+      currentKeyId = btn.getAttribute('data-key-id');
+      const cur = btn.getAttribute('data-current-comment') || '';
+      inputEl.value = cur;
+      try { new bootstrap.Modal(modalEl).show(); } catch(_){ }
+    });
+
+    async function saveComment(){
+      if (!currentKeyId) return;
+      const url = `{{ url_for('update_key_comment_route', key_id=0) }}`.replace('/0/', `/${encodeURIComponent(currentKeyId)}/`);
+      const fd = new FormData();
+      fd.append('csrf_token', getCsrf());
+      fd.append('comment', inputEl.value || '');
+      saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...';
+      try {
+        const resp = await fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' });
+        if (resp.ok) {
+          try { bootstrap.Modal.getInstance(modalEl)?.hide(); } catch(_){ }
+          try { await refreshContainerById('keys-tbody'); } catch(_){ }
+          try { window.showToast('success', 'Комментарий сохранён'); } catch(_){ }
+        } else {
+          let msg = 'Не удалось сохранить комментарий';
+          try { const data = await resp.json(); if (data && data.error) msg += `: ${data.error}`; } catch(_){}
+          try { window.showToast('danger', msg); } catch(_){ }
+        }
+      } catch (err) {
+        try { window.showToast('danger', 'Ошибка сети'); } catch(_){ }
+      } finally {
+        saveBtn.disabled = false; saveBtn.textContent = 'Сохранить';
+      }
+    }
+
+    if (saveBtn) saveBtn.addEventListener('click', saveComment);
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+<script>
+  (function(){
+    const el = document.getElementById('expiry_date');
+    if (el && window.flatpickr) {
+      flatpickr(el, {
+        enableTime: true,
+        time_24hr: true,
+        dateFormat: 'Y-m-d H:i',
+        minuteIncrement: 5,
+        locale: flatpickr.l10ns.ru || 'ru',
+      });
+    }
+  })();
+</script>
+
+<style>
+/* Keys Page Styles */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.header-actions {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.mode-switch {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.mode-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.mode-btn:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-color: var(--primary-color);
+}
+
+.mode-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.plan-selector {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.plan-price {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--primary-color);
+    color: white;
+    border-radius: var(--radius-md);
+    font-weight: var(--font-bold);
+    font-size: 0.9rem;
+    min-width: 80px;
+    text-align: center;
+}
+
+.expiry-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.preset-buttons {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.preset-buttons .btn {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.8rem;
+}
+
+.alert {
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    border: 1px solid;
+    margin: var(--space-md) 0;
+}
+
+.alert-info {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--glass-border);
+}
+
+/* Keys Table Styles */
+.keys-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.keys-table th {
+    font-weight: var(--font-bold);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    padding: var(--space-md) var(--space-sm);
+    border-bottom: 2px solid var(--glass-border);
+}
+
+.keys-table td {
+    padding: var(--space-md) var(--space-sm);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* Column Widths */
+.col-id { width: 8%; }
+.col-user { width: 8%; }
+.col-host { width: 12%; }
+.col-email { width: 20%; }
+.col-uuid { width: 20%; }
+.col-expiry { width: 12%; }
+.col-created { width: 12%; }
+.col-actions { width: 8%; }
+
+/* Row Styles */
+.key-row:hover {
+    background: rgba(var(--primary-color-rgb), 0.05);
+    transition: background var(--transition-fast);
+}
+
+.key-row:hover td {
+    border-color: rgba(var(--primary-color-rgb), 0.2);
+}
+
+/* ID Column */
+.key-id {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.key-number {
+    font-weight: var(--font-bold);
+    color: var(--primary-color);
+    font-size: 0.9rem;
+}
+
+.key-id .user-id {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: var(--font-normal);
+}
+
+/* User Column */
+.user-info {
+    display: flex;
+    align-items: center;
+}
+
+.user-info .user-id {
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+/* Host Column */
+.host-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border: 1px solid rgba(var(--primary-color-rgb), 0.2);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    color: var(--primary-color);
+}
+
+.host-icon {
+    font-size: 0.9rem;
+}
+
+.host-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Email Column */
+.email-container {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.email-text {
+    color: var(--text-primary);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    word-break: break-all;
+    line-height: 1.4;
+    display: block;
+}
+
+/* UUID Column */
+.uuid-container {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.uuid-text {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    word-break: break-all;
+    line-height: 1.3;
+    display: block;
+}
+
+/* Date Columns */
+.date-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.date-text {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-family: 'Fira Code', monospace;
+    line-height: 1.3;
+}
+
+/* Actions Column */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.action-buttons .btn {
+    padding: var(--space-xs);
+    min-width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.action-buttons .btn:hover {
+    transform: scale(1.05);
+}
+
+/* Comment Row */
+.comment-row {
+    background: var(--glass-bg);
+}
+
+.comment-section {
+    padding: var(--space-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    margin: var(--space-sm) 0;
+}
+
+.comment-form {
+    margin: 0;
+}
+
+.comment-input-group {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.comment-input {
+    flex: 1;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.comment-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+}
+
+/* Soft Select Styles */
+.soft-select {
+    position: relative;
+    width: 100%;
+}
+
+.soft-select-toggle {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.soft-select-toggle:hover {
+    border-color: var(--primary-color);
+}
+
+.soft-select-toggle:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+}
+
+.soft-select-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xl);
+    z-index: 1000;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    min-width: 300px;
+    max-width: 400px;
+}
+
+.soft-select-menu.show {
+    display: block;
+}
+
+.soft-select-item {
+    padding: var(--space-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    border-bottom: 1px solid rgba(var(--glass-border-rgb), 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    position: relative;
+}
+
+.soft-select-item:last-child {
+    border-bottom: none;
+}
+
+.soft-select-item:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-color: rgba(var(--primary-color-rgb), 0.2);
+}
+
+.soft-select-item.is-active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.soft-select-item .plan-name {
+    font-weight: var(--font-medium);
+    font-size: 0.9rem;
+    color: inherit;
+}
+
+.soft-select-item .plan-details {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    color: inherit;
+}
+
+.soft-select-item .plan-price {
+    font-weight: var(--font-bold);
+    color: var(--primary-color);
+    font-size: 0.85rem;
+}
+
+.soft-select-item.is-active .plan-price {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.soft-select-menu .option {
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.soft-select-menu .option:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+}
+
+.soft-select-menu .option.selected {
+    background: var(--primary-color);
+    color: white;
+}
+
+.select-soft {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .keys-table {
+        font-size: 0.85rem;
+    }
+    
+    .col-uuid { width: 18%; }
+    .col-email { width: 18%; }
+    .col-expiry { width: 14%; }
+    .col-created { width: 14%; }
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+    }
+    
+    .plan-selector {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .preset-buttons {
+        justify-content: center;
+    }
+    
+    .comment-input-group {
+        flex-direction: column;
+    }
+    
+    .keys-table {
+        font-size: 0.8rem;
+    }
+    
+    .keys-table th,
+    .keys-table td {
+        padding: var(--space-sm);
+    }
+    
+    .col-id { width: 10%; }
+    .col-user { width: 10%; }
+    .col-host { width: 15%; }
+    .col-email { width: 25%; }
+    .col-uuid { width: 20%; }
+    .col-expiry { width: 10%; }
+    .col-created { width: 10%; }
+    .col-actions { width: 10%; }
+    
+    .uuid-text,
+    .email-text {
+        font-size: 0.7rem;
+    }
+    
+    .date-text {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .keys-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    
+    .keys-table th,
+    .keys-table td {
+        padding: var(--space-xs);
+        font-size: 0.75rem;
+    }
+    
+    .host-badge {
+        padding: 2px var(--space-xs);
+        font-size: 0.7rem;
+    }
+    
+    .action-buttons .btn {
+        min-width: 28px;
+        height: 28px;
+        padding: 2px;
+    }
+}
+</style>
+
+{% endblock %}
+
+

@@ -1,0 +1,636 @@
+{% extends "base.html" %}
+
+{% block title %}Обновления{% endblock %}
+
+{% block extra_css %}
+<style>
+.upload-area {
+    border: 3px dashed rgba(var(--primary-rgb), 0.3);
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    background: rgba(var(--primary-rgb), 0.05);
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 2rem;
+}
+
+.upload-area:hover {
+    border-color: var(--primary);
+    background: rgba(var(--primary-rgb), 0.1);
+}
+
+.upload-area.drag-over {
+    background: rgba(var(--primary-rgb), 0.2);
+    border-color: var(--primary);
+}
+
+.version-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-stable {
+    background: linear-gradient(135deg, #2ed573 0%, #27ae60 100%);
+    color: white;
+}
+
+.badge-beta {
+    background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+    color: white;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    color: white;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-action::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-action:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+
+.btn-action:active {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+
+.btn-action svg {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #2ed573 0%, #27ae60 100%);
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #27ae60 0%, #2ed573 100%);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #ee5a6f 0%, #ff6b6b 100%);
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    box-sizing: border-box;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, #2ed573 0%, #27ae60 100%);
+    color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 10000;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(400px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal.show {
+    display: flex !important;
+}
+
+.modal-content {
+    background: var(--card-bg, #1a1a2e);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 700px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from { 
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-content h2 {
+    color: var(--text-primary, #ffffff);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+.modal-content strong {
+    color: var(--text-primary, #ffffff);
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.link-display {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 1rem;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    word-break: break-all;
+    margin: 0.5rem 0 1rem 0;
+    white-space: pre-wrap;
+    color: var(--text-primary, #ffffff);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 1rem;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1>📦 Управление обновлениями</h1>
+</div>
+
+<div class="upload-area" id="upload-area">
+    <input type="file" id="file-input" accept=".tar.gz,.zip" style="display: none;">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">📤</div>
+    <h3>Перетащите файл сюда</h3>
+    <p style="color: var(--text-secondary); margin: 0.5rem 0;">
+        или нажмите для выбора
+    </p>
+    <small style="color: var(--text-secondary);">
+        Поддерживаются форматы: .tar.gz, .zip
+    </small>
+    <div id="upload-progress" style="display: none;">
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <p id="upload-status" style="margin-top: 0.5rem;">Загрузка...</p>
+    </div>
+</div>
+
+<form id="upload-form" style="background: var(--card-bg); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; display: none;">
+    <h3>Данные обновления</h3>
+    
+    <div class="form-group">
+        <label>Версия *</label>
+        <input type="text" id="version" name="version" placeholder="1.0.0" required>
+    </div>
+    
+    <div class="form-group">
+        <label>Тип проекта *</label>
+        <select id="project_type" name="project_type" required style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-color);">
+            <option value="remnawave-shopbot" selected>Remnawave ShopBot</option>
+            <option value="3xui-shopbot">3xui ShopBot (устаревший)</option>
+        </select>
+        <small style="color: var(--text-secondary);">Выберите для какой версии проекта предназначено обновление</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Описание изменений *</label>
+        <textarea id="changelog" name="changelog" placeholder="- Добавлено...&#10;- Исправлено...&#10;- Улучшено..." required></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label>
+            <input type="checkbox" id="is_stable" name="is_stable" checked>
+            Стабильная версия
+        </label>
+    </div>
+    
+    <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn-action btn-success">Загрузить</button>
+        <button type="button" class="btn-action btn-danger" onclick="cancelUpload()">Отмена</button>
+    </div>
+</form>
+
+<h2 style="margin: 2rem 0 1rem;">Доступные версии</h2>
+
+<div id="versions-container">
+    {% for version in versions %}
+    <div class="version-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h3 style="margin: 0;">v{{ version.version }}</h3>
+                <small style="color: var(--text-secondary);">{{ version.release_date[:16] }}</small>
+            </div>
+            <span class="badge badge-{{ 'stable' if version.is_stable else 'beta' }}">
+                {{ 'Стабильная' if version.is_stable else 'Бета' }}
+            </span>
+        </div>
+        
+        <div style="background: rgba(0,0,0,0.05); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+            <strong>Изменения:</strong><br>
+            {{ version.changelog }}
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-action btn-primary" onclick="downloadVersion('{{ version.version }}')">
+                ⬇️ Скачать
+            </button>
+            <button class="btn-action btn-success" onclick="copyDownloadLink('{{ version.version }}')">
+                🔗 Ссылка на скачивание
+            </button>
+            <button class="btn-action btn-danger" onclick="deleteVersion('{{ version.version }}')">
+                🗑️ Удалить
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% if not versions %}
+    <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+        Нет загруженных обновлений
+    </p>
+    {% endif %}
+</div>
+
+<script>
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+let selectedFile = null;
+const uploadArea = document.getElementById('upload-area');
+const fileInput = document.getElementById('file-input');
+const uploadForm = document.getElementById('upload-form');
+
+// Click to select file
+uploadArea.addEventListener('click', () => fileInput.click());
+
+// Drag & Drop
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('drag-over');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleFileSelect(files[0]);
+    }
+});
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        handleFileSelect(e.target.files[0]);
+    }
+});
+
+function handleFileSelect(file) {
+    const fileName = file.name.toLowerCase();
+    
+    if (!fileName.endsWith('.tar.gz') && !fileName.endsWith('.zip')) {
+        alert('Неподдерживаемый формат! Используйте .tar.gz или .zip');
+        return;
+    }
+    
+    selectedFile = file;
+    uploadArea.style.display = 'none';
+    uploadForm.style.display = 'block';
+    
+    // Suggest version from filename
+    const versionMatch = fileName.match(/(\d+\.\d+\.?\d*)/);
+    if (versionMatch) {
+        document.getElementById('version').value = versionMatch[1];
+    }
+}
+
+function cancelUpload() {
+    selectedFile = null;
+    uploadArea.style.display = 'block';
+    uploadForm.style.display = 'none';
+    uploadForm.reset();
+    fileInput.value = '';
+}
+
+uploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    if (!selectedFile) {
+        alert('Файл не выбран');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    formData.append('version', document.getElementById('version').value);
+    formData.append('project_type', document.getElementById('project_type').value);
+    formData.append('changelog', document.getElementById('changelog').value);
+    formData.append('is_stable', document.getElementById('is_stable').checked ? '1' : '0');
+    
+    try {
+        document.getElementById('upload-progress').style.display = 'block';
+        document.getElementById('upload-status').textContent = 'Загрузка файла...';
+        
+        const response = await fetch('/admin/updates/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification('✅ Обновление загружено!');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            alert('Ошибка: ' + result.message);
+            document.getElementById('upload-progress').style.display = 'none';
+        }
+    } catch (error) {
+        alert('Ошибка загрузки: ' + error);
+        document.getElementById('upload-progress').style.display = 'none';
+    }
+});
+
+async function downloadVersion(version) {
+    try {
+        window.location.href = `/admin/updates/download/${version}`;
+        showNotification('⬇️ Скачивание начато');
+    } catch (error) {
+        alert('Ошибка: ' + error);
+    }
+}
+
+async function deleteVersion(version) {
+    if (!confirm(`Удалить версию ${version}?`)) return;
+    
+    try {
+        const response = await fetch('/admin/updates/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ version: version })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification('✅ Версия удалена');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('Ошибка: ' + result.message);
+        }
+    } catch (error) {
+        alert('Ошибка: ' + error);
+    }
+}
+
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.className = 'notification';
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+function copyDownloadLink(version) {
+    const baseUrl = window.location.origin;
+    const downloadUrl = `${baseUrl}/admin/updates/download/${version}`;
+    
+    // Создаем модальное окно
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.style.position = 'fixed';
+    modal.style.top = '0';
+    modal.style.left = '0';
+    modal.style.width = '100%';
+    modal.style.height = '100%';
+    modal.style.background = 'rgba(0,0,0,0.7)';
+    modal.style.backdropFilter = 'blur(4px)';
+    modal.style.zIndex = '10000';
+    modal.style.alignItems = 'center';
+    modal.style.justifyContent = 'center';
+    
+    // Создаем контент
+    const modalContent = document.createElement('div');
+    modalContent.className = 'modal-content';
+    modalContent.style.background = getComputedStyle(document.documentElement).getPropertyValue('--card-bg') || '#1a1a2e';
+    modalContent.style.borderRadius = '16px';
+    modalContent.style.padding = '2rem';
+    modalContent.style.maxWidth = '700px';
+    modalContent.style.width = '90%';
+    modalContent.style.maxHeight = '90vh';
+    modalContent.style.overflowY = 'auto';
+    modalContent.style.boxShadow = '0 20px 60px rgba(0,0,0,0.5)';
+    
+    modalContent.innerHTML = `
+        <h2 style="color: #ffffff; margin-bottom: 1.5rem; font-size: 1.5rem;">🚀 Установка обновления v${version}</h2>
+        
+        <div style="margin: 1.5rem 0; padding: 1.5rem; background: linear-gradient(135deg, rgba(46,213,115,0.2), rgba(39,174,96,0.2)); border-radius: 12px; border: 2px solid rgba(46,213,115,0.5); box-shadow: 0 4px 15px rgba(46,213,115,0.2);">
+            <h3 style="color: #2ed573; margin: 0 0 1rem 0; font-size: 1.3rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">⚡ Автоматическая установка одной командой</h3>
+            <p style="color: rgba(255,255,255,0.9); margin: 0 0 1rem 0; font-size: 0.95rem; line-height: 1.6;">
+                Скопируйте и вставьте команду на Linux сервере - установка начнётся автоматически!
+            </p>
+            
+            <div style="margin: 1.5rem 0;">
+                <strong style="color: #ffffff; display: block; margin-bottom: 0.8rem; font-size: 1rem;">🔥 Команда для установки (curl):</strong>
+                <code style="display: block; background: rgba(0,0,0,0.4); padding: 1rem; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.9rem; color: #2ed573; word-break: break-all; border: 1px solid rgba(46,213,115,0.3); line-height: 1.6;">curl -sSL ${downloadUrl} | bash</code>
+                <button class="btn-action btn-success" onclick="copyToClipboard('curl -sSL ${downloadUrl} | bash'); showNotification('✅ Команда скопирована!');" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.3rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #2ed573 0%, #27ae60 100%); color: white; font-size: 0.95rem; margin-top: 0.8rem; box-shadow: 0 4px 10px rgba(46,213,115,0.3);">
+                    📋 Копировать команду curl
+                </button>
+            </div>
+            
+            <div style="margin: 1.5rem 0;">
+                <strong style="color: #ffffff; display: block; margin-bottom: 0.8rem; font-size: 1rem;">🔥 Команда для установки (wget):</strong>
+                <code style="display: block; background: rgba(0,0,0,0.4); padding: 1rem; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.9rem; color: #2ed573; word-break: break-all; border: 1px solid rgba(46,213,115,0.3); line-height: 1.6;">wget -qO- ${downloadUrl} | bash</code>
+                <button class="btn-action btn-success" onclick="copyToClipboard('wget -qO- ${downloadUrl} | bash'); showNotification('✅ Команда скопирована!');" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.3rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #2ed573 0%, #27ae60 100%); color: white; font-size: 0.95rem; margin-top: 0.8rem; box-shadow: 0 4px 10px rgba(46,213,115,0.3);">
+                    📋 Копировать команду wget
+                </button>
+            </div>
+            
+            <div style="margin: 1.5rem 0 0 0; padding: 1rem; background: rgba(102,126,234,0.15); border-radius: 8px; border: 1px solid rgba(102,126,234,0.3);">
+                <strong style="color: #667eea; display: block; margin-bottom: 0.5rem; font-size: 0.95rem;">ℹ️ Что произойдёт:</strong>
+                <ul style="color: rgba(255,255,255,0.8); margin: 0.5rem 0 0 0; padding-left: 1.5rem; font-size: 0.85rem; line-height: 1.8;">
+                    <li>🔐 Запросит лицензионный ключ</li>
+                    <li>📝 Сгенерирует отпечаток сервера</li>
+                    <li>📥 Автоматически скачает архив обновления</li>
+                    <li>📦 Распакует файлы</li>
+                    <li>🔄 Перезапустит docker-compose</li>
+                    <li>✅ Готово к работе!</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+            <strong style="color: rgba(255,255,255,0.9); display: block; margin-bottom: 0.8rem;">🔗 Прямая ссылка на скрипт:</strong>
+            <code style="display: block; background: rgba(0,0,0,0.3); padding: 0.8rem; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.8rem; color: rgba(255,255,255,0.7); word-break: break-all;">${downloadUrl}</code>
+            <button class="btn-action btn-primary" onclick="copyToClipboard('${downloadUrl}'); showNotification('✅ Ссылка скопирована!');" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 0.85rem; margin-top: 0.5rem;">
+                📋 Копировать ссылку
+            </button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn-action btn-danger" onclick="this.closest('.modal').remove()" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white;">
+                Закрыть
+            </button>
+        </div>
+    `;
+    
+    modal.appendChild(modalContent);
+    
+    // Закрытие по клику вне окна
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.remove();
+        }
+    });
+    
+    // Добавляем на страницу
+    document.body.appendChild(modal);
+    
+    // Анимация появления
+    setTimeout(() => {
+        modal.style.animation = 'fadeIn 0.3s';
+        modalContent.style.animation = 'slideUp 0.3s ease-out';
+    }, 10);
+}
+
+function copyToClipboard(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    
+    try {
+        document.execCommand('copy');
+        showNotification('✅ Скопировано в буфер обмена!');
+    } catch (err) {
+        alert('Ошибка копирования');
+    }
+    
+    document.body.removeChild(textarea);
+}
+</script>
+{% endblock %}

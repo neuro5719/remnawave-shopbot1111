@@ -1,0 +1,615 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль админа - Remnawave Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1 class="page-title">Профиль админа</h1>
+        <p class="page-subtitle">Управление профилем администратора</p>
+    </div>
+</div>
+
+<div class="admin-profile-section">
+    <div class="modern-card animate-fade-in-up">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Информация о профиле</h3>
+                <p class="card-subtitle">Основные данные администратора</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="toggleProfileEdit()" id="edit-profile-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+                Редактировать
+            </button>
+        </div>
+        <div class="card-content">
+            <!-- View Mode -->
+            <div class="profile-info" id="profile-view">
+                <div class="profile-avatar">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="profile-details">
+                    <h4 class="profile-name" id="display-name">{{ admin_name }}</h4>
+                    <p class="profile-role">Administrator</p>
+                    <p class="profile-email" id="display-email">{{ admin_email }}</p>
+                    <p class="profile-description" id="display-description">{{ admin_description }}</p>
+                </div>
+            </div>
+
+            <!-- Edit Mode -->
+            <form class="profile-edit-form" id="profile-edit" method="POST" action="{{ url_for('update_admin_profile_info_route') }}" style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                
+                <div class="form-group">
+                    <label for="admin_name" class="form-label">Имя администратора</label>
+                    <input type="text" id="admin_name" name="admin_name" class="form-input" value="{{ admin_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin_email" class="form-label">Email</label>
+                    <input type="email" id="admin_email" name="admin_email" class="form-input" value="{{ admin_email }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin_description" class="form-label">Описание</label>
+                    <textarea id="admin_description" name="admin_description" class="form-textarea" rows="3" placeholder="Краткое описание роли администратора">{{ admin_description }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cancelProfileEdit()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17,21 17,13 7,13 7,21"/>
+                            <polyline points="7,3 7,8 15,8"/>
+                        </svg>
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modern-card animate-fade-in-up" style="animation-delay: 0.1s">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Настройки безопасности</h3>
+                <p class="card-subtitle">Управление паролем и доступом</p>
+            </div>
+        </div>
+        <div class="card-content">
+            <form class="profile-form" method="POST" action="{{ url_for('update_admin_profile_route') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                
+                <div class="form-group password-wrapper">
+                    <label for="current_password" class="form-label">Текущий пароль</label>
+                    <input type="password" id="current_password" name="current_password" class="form-input" required>
+                    <button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+                </div>
+
+                <div class="form-group password-wrapper">
+                    <label for="new_password" class="form-label">Новый пароль</label>
+                    <input type="password" id="new_password" name="new_password" class="form-input" required>
+                    <button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+                </div>
+
+                <div class="form-group password-wrapper">
+                    <label for="confirm_password" class="form-label">Подтвердите пароль</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-input" required>
+                    <button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17,21 17,13 7,13 7,21"/>
+                            <polyline points="7,3 7,8 15,8"/>
+                        </svg>
+                        Сохранить изменения
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modern-card animate-fade-in-up" style="animation-delay: 0.2s">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Статистика активности</h3>
+                <p class="card-subtitle">Реальная информация о работе системы</p>
+            </div>
+        </div>
+        <div class="card-content">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ admin_stats.total_users or 0 }}</div>
+                        <div class="stat-label">Всего пользователей</div>
+                        <div class="stat-trend {{ 'positive' if (admin_stats.user_growth or 0) >= 0 else 'negative' }}">
+                            {% if (admin_stats.user_growth or 0) > 0 %}+{% endif %}{{ "%.1f"|format(admin_stats.user_growth or 0) }}% за день
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <circle cx="12" cy="16" r="1"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ admin_stats.total_keys or 0 }}</div>
+                        <div class="stat-label">Всего ключей</div>
+                        <div class="stat-trend {{ 'positive' if (admin_stats.keys_growth or 0) >= 0 else 'negative' }}">
+                            {% if (admin_stats.keys_growth or 0) > 0 %}+{% endif %}{{ "%.1f"|format(admin_stats.keys_growth or 0) }}% за день
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">₽{{ "%.0f"|format(admin_stats.total_revenue or 0) }}</div>
+                        <div class="stat-label">Общий доход</div>
+                        <div class="stat-trend {{ 'positive' if (admin_stats.revenue_growth or 0) >= 0 else 'negative' }}">
+                            {% if (admin_stats.revenue_growth or 0) > 0 %}+{% endif %}{{ "%.1f"|format(admin_stats.revenue_growth or 0) }}% за день
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ admin_stats.online_hosts or 0 }}/{{ admin_stats.total_hosts or 0 }}</div>
+                        <div class="stat-label">Серверы онлайн</div>
+                        <div class="stat-description">
+                            {% if (admin_stats.offline_hosts or 0) > 0 %}
+                            {{ admin_stats.offline_hosts or 0 }} оффлайн
+                            {% else %}
+                            Все серверы работают
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Statistics -->
+    <div class="modern-card animate-fade-in-up" style="animation-delay: 0.3s">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Недельная статистика</h3>
+                <p class="card-subtitle">Активность за последние 7 дней</p>
+            </div>
+        </div>
+        <div class="card-content">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ admin_stats.week_users or 0 }}</div>
+                        <div class="stat-label">Новых пользователей</div>
+                        <div class="stat-description">За неделю</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <circle cx="12" cy="16" r="1"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ admin_stats.week_keys or 0 }}</div>
+                        <div class="stat-label">Создано ключей</div>
+                        <div class="stat-description">За неделю</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">₽{{ "%.0f"|format(admin_stats.week_revenue or 0) }}</div>
+                        <div class="stat-label">Доход за неделю</div>
+                        <div class="stat-description">За 7 дней</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 19c-5 0-7-3-7-3s2-3 7-3 7 3 7 3-2 3-7 3z"/>
+                            <path d="M15 13c0 1.5-1.5 3-3 3s-3-1.5-3-3 1.5-3 3-3 3 1.5 3 3z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ admin_stats.today_users or 0 }}</div>
+                        <div class="stat-label">Сегодня</div>
+                        <div class="stat-description">Новых пользователей</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.admin-profile-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+.profile-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.profile-details h4 {
+    margin: 0 0 var(--space-xs) 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: var(--font-semibold);
+}
+
+.profile-role {
+    margin: 0 0 var(--space-xs) 0;
+    color: var(--primary-color);
+    font-weight: var(--font-medium);
+}
+
+.profile-email {
+    margin: 0 0 var(--space-xs) 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.profile-description {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.profile-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.form-textarea {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 80px;
+    transition: all var(--transition-fast);
+    backdrop-filter: blur(20px);
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(174, 62, 201, 0.1);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.form-label {
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+    font-size: 0.875rem;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-input {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    padding-right: 3rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    transition: all var(--transition-fast);
+    backdrop-filter: blur(20px);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(174, 62, 201, 0.1);
+}
+
+.input-toggle {
+    position: absolute;
+    right: var(--space-md);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.input-toggle:hover {
+    color: var(--text-primary);
+    background: var(--glass-bg);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-lg);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-lg);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    transition: all var(--transition-fast);
+}
+
+.stat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: var(--font-medium);
+}
+
+.stat-trend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-medium);
+    margin-top: var(--space-xs);
+}
+
+.stat-trend.positive {
+    color: var(--success);
+}
+
+.stat-trend.negative {
+    color: var(--danger);
+}
+
+.stat-description {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: var(--space-xs);
+}
+
+
+@media (max-width: 768px) {
+    .profile-info {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Password toggle functionality is now handled by the global initPasswordToggle() function
+
+function toggleProfileEdit() {
+    const viewMode = document.getElementById('profile-view');
+    const editMode = document.getElementById('profile-edit');
+    const editBtn = document.getElementById('edit-profile-btn');
+    
+    if (viewMode.style.display === 'none') {
+        // Switch to view mode
+        viewMode.style.display = 'flex';
+        editMode.style.display = 'none';
+        editBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Редактировать
+        `;
+    } else {
+        // Switch to edit mode
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+        editBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18"/>
+                <path d="M6 6l12 12"/>
+            </svg>
+            Отмена
+        `;
+    }
+}
+
+function cancelProfileEdit() {
+    const viewMode = document.getElementById('profile-view');
+    const editMode = document.getElementById('profile-edit');
+    const editBtn = document.getElementById('edit-profile-btn');
+    
+    // Reset form values
+    document.getElementById('admin_name').value = document.getElementById('display-name').textContent;
+    document.getElementById('admin_email').value = document.getElementById('display-email').textContent;
+    document.getElementById('admin_description').value = document.getElementById('display-description').textContent;
+    
+    // Switch to view mode
+    viewMode.style.display = 'flex';
+    editMode.style.display = 'none';
+    editBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        Редактировать
+    `;
+}
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    // Password form validation
+    const passwordForm = document.querySelector('.profile-form');
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function(e) {
+            const newPassword = document.getElementById('new_password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            if (newPassword !== confirmPassword) {
+                e.preventDefault();
+                alert('Пароли не совпадают!');
+                return false;
+            }
+            
+            if (newPassword.length < 6) {
+                e.preventDefault();
+                alert('Пароль должен содержать минимум 6 символов!');
+                return false;
+            }
+        });
+    }
+
+    // Profile edit form validation
+    const profileEditForm = document.querySelector('.profile-edit-form');
+    if (profileEditForm) {
+        profileEditForm.addEventListener('submit', function(e) {
+            const name = document.getElementById('admin_name').value.trim();
+            const email = document.getElementById('admin_email').value.trim();
+            const description = document.getElementById('admin_description').value.trim();
+            
+            if (!name) {
+                e.preventDefault();
+                alert('Имя администратора не может быть пустым!');
+                return false;
+            }
+            
+            if (!email || !email.includes('@')) {
+                e.preventDefault();
+                alert('Введите корректный email адрес!');
+                return false;
+            }
+            
+            // Update display values immediately for better UX
+            document.getElementById('display-name').textContent = name;
+            document.getElementById('display-email').textContent = email;
+            document.getElementById('display-description').textContent = description;
+        });
+    }
+});
+</script>
+{% endblock %}

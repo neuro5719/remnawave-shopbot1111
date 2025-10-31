@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Логи проверки лицензий{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1>📋 Логи проверки лицензий</h1>
+    <p>История всех проверок лицензий через API</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error">
+    <strong>Ошибка:</strong> {{ error }}
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2>История проверок (последние 100)</h2>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Ключ</th>
+                    <th>Отпечаток</th>
+                    <th>IP адрес</th>
+                    <th>User-Agent</th>
+                    <th>Версия</th>
+                    <th>Результат</th>
+                    <th>Сообщение</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if logs %}
+                    {% for log in logs %}
+                    <tr class="{% if log.result == 'SUCCESS' %}log-success{% elif log.result == 'FAILED' %}log-failed{% else %}log-error{% endif %}">
+                        <td>
+                            <div class="log-time">{{ log.timestamp | replace('T', ' ') | replace('.', ' ') | truncate(19, True, '') }}</div>
+                        </td>
+                        <td>
+                            <code class="license-key">{{ log.license_key }}</code>
+                        </td>
+                        <td>
+                            <code class="fingerprint">{{ log.server_fingerprint }}</code>
+                        </td>
+                        <td>
+                            <span class="ip-address">{{ log.ip_address }}</span>
+                        </td>
+                        <td>
+                            <div class="user-agent" title="{{ log.user_agent }}">
+                                {{ log.user_agent | truncate(40) }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="version-badge">{{ log.version or 'unknown' }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ log.result | lower }}">
+                                {% if log.result == 'SUCCESS' %}
+                                    ✅ Успешно
+                                {% elif log.result == 'FAILED' %}
+                                    ❌ Отклонено
+                                {% else %}
+                                    ⚠️ Ошибка
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="log-message">{{ log.message }}</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="no-data">
+                            📭 Нет логов проверки лицензий
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.content-header {
+    margin-bottom: 2rem;
+}
+
+.content-header h1 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.content-header p {
+    color: var(--text-secondary);
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.alert-error {
+    background: rgba(255, 59, 48, 0.1);
+    border: 1px solid rgba(255, 59, 48, 0.3);
+    color: #ff3b30;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-header h2 {
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.data-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.data-table td {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.data-table tr {
+    transition: background 0.2s;
+}
+
+.data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.log-success {
+    border-left: 3px solid #34c759;
+}
+
+.log-failed {
+    border-left: 3px solid #ff3b30;
+}
+
+.log-error {
+    border-left: 3px solid #ff9500;
+}
+
+.log-time {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.license-key,
+.fingerprint {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    color: #5ac8fa;
+}
+
+.ip-address {
+    font-family: 'Courier New', monospace;
+    color: var(--text-primary);
+}
+
+.user-agent {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.version-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: rgba(94, 92, 230, 0.2);
+    color: #5e5ce6;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-success {
+    background: rgba(52, 199, 89, 0.2);
+    color: #34c759;
+}
+
+.status-failed {
+    background: rgba(255, 59, 48, 0.2);
+    color: #ff3b30;
+}
+
+.status-error {
+    background: rgba(255, 149, 0, 0.2);
+    color: #ff9500;
+}
+
+.log-message {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 400px;
+}
+
+.no-data {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+</style>
+{% endblock %}
+

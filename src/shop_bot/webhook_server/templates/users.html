@@ -1,0 +1,998 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи - Remnawave Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1 class="page-title">Пользователи</h1>
+        <p class="page-subtitle">Список зарегистрированных пользователей и быстрые действия</p>
+    </div>
+    <div class="header-actions">
+        <div class="search-box">
+            <input id="users-search" type="text" class="search-input" placeholder="Поиск по ID или Username..." value="{{ q or '' }}" />
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+
+<!-- Balance Modal -->
+<div class="modal-overlay" id="balanceModal" style="display: none;">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title">Баланс пользователя</h3>
+            <button class="modal-close" onclick="closeBalanceModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-content">
+            <div class="form-group">
+                <label class="form-label">Пользователь</label>
+                <div class="user-info" id="bm-user"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Текущий баланс</label>
+                <div class="balance-display">
+                    <span class="balance-amount" id="bm-balance">0.00</span>
+                    <span class="balance-currency">RUB</span>
+                </div>
+            </div>
+            <form id="bm-form" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="form-group">
+                    <label class="form-label">Изменение баланса</label>
+                    <div class="input-group">
+                        <input class="form-input" type="text" inputmode="decimal" name="delta" placeholder="± сумма" required />
+                        <button class="btn btn-primary" type="submit">Изменить</button>
+                    </div>
+                </div>
+            </form>
+            <div class="referrals-section">
+                <h4 class="referrals-title">Рефералы</h4>
+                <div class="referrals-count">Количество: <strong id="bm-refcount">0</strong></div>
+                <div class="referrals-list" id="bm-reflist"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="modern-card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Список пользователей</h3>
+            <p class="card-subtitle">Управление пользователями и их балансами</p>
+        </div>
+    </div>
+    <div class="card-content">
+        <div class="table-container">
+            <table id="users-table" class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Telegram ID</th>
+                        <th>Username</th>
+                        <th>Статус</th>
+                        <th>Активные ключи</th>
+                        <th>Баланс</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody" data-fetch-url="{{ url_for('users_table_partial', page=current_page, per_page=per_page, q=q) }}" data-fetch-interval="10000">
+                    {% for user in users %}
+                    <tr class="user-row">
+                        <td>
+                            <div class="user-id">
+                                <code>{{ user.telegram_id }}</code>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="user-username">
+                                {% if user.username %}
+                                    <a href="https://t.me/{{ user.username }}" target="_blank" class="username-link">
+                                        @{{ user.username }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if user.is_banned %}
+                                <span class="status-badge banned">Забанен</span>
+                            {% elif user.all_keys_expired %}
+                                <span class="status-badge expired">Истекли ключи</span>
+                            {% elif user.keys_count and user.keys_count > 0 %}
+                                <span class="status-badge active">Активен</span>
+                            {% else %}
+                                <span class="status-badge inactive">Нет ключей</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="keys-count">
+                                <span class="count-number">{{ user.keys_count or 0 }}</span>
+                                <span class="count-label">шт.</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="balance-amount">
+                                <span class="amount">{{ '%.2f'|format(user.balance or 0) }}</span>
+                                <span class="currency">RUB</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a class="btn btn-sm btn-primary" href="{{ url_for('admin_keys_page') }}?user_id={{ user.telegram_id }}" title="Выдать ключ">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                        <circle cx="12" cy="16" r="1"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        <path d="M12 6v6l4-2"/>
+                                    </svg>
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-success btn-user-balance-sign"
+                                        data-uid="{{ user.telegram_id }}"
+                                        data-username="{{ user.username or 'N/A' }}"
+                                        data-balance="{{ '%.2f'|format(user.balance or 0) }}"
+                                        data-sign="+"
+                                        title="Начислить баланс">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                        <path d="M12 6v6l4-2"/>
+                                    </svg>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-danger btn-user-balance-sign"
+                                        data-uid="{{ user.telegram_id }}"
+                                        data-username="{{ user.username or 'N/A' }}"
+                                        data-balance="{{ '%.2f'|format(user.balance or 0) }}"
+                                        data-sign="-"
+                                        title="Списать баланс">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                        <path d="M12 6v6l-4-2"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary" data-toggle="keys" data-user="{{ user.telegram_id }}" title="Ключи">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                        <circle cx="12" cy="16" r="1"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                </button>
+                                {% if user.is_banned %}
+                                <form action="{{ url_for('unban_user_route', user_id=user.telegram_id) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <button type="submit" class="btn btn-sm btn-success" title="Разбанить">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                            <polyline points="22,4 12,14.01 9,11.01"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form action="{{ url_for('ban_user_route', user_id=user.telegram_id) }}" method="post" data-confirm="Вы уверены, что хотите забанить этого пользователя? Он не сможет пользоваться ботом.">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <button type="submit" class="btn btn-sm btn-warning" title="Бан">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M4.93 4.93l14.14 14.14"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if (user.keys_count or 0) > 0 %}
+                                <form action="{{ url_for('revoke_keys_route', user_id=user.telegram_id) }}" method="post" data-confirm="ВНИМАНИЕ! Это действие удалит ВСЕ ключи пользователя с серверов. Вы уверены?" data-ajax="delete" data-refresh-target="users-tbody" data-action="revoke-keys">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Отозвать ключи">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3,6 5,6 21,6"/>
+                                            <path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+                                            <line x1="10" y1="11" x2="10" y2="17"/>
+                                            <line x1="14" y1="11" x2="14" y2="17"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="keys-row" id="keys-{{ user.telegram_id }}" style="display:none;" data-src="{{ url_for('user_keys_partial', user_id=user.telegram_id) }}">
+                        <td colspan="6">
+                            <div class="keys-card">
+                                <div class="keys-header">
+                                    <h4>Ключи пользователя</h4>
+                                </div>
+                                <div class="keys-content" data-lazy="keys"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if total_pages and total_pages > 1 %}
+<div class="pagination-container">
+    <div id="users-pagination" data-src="{{ url_for('users_pagination_partial', page=current_page, q=q, per_page=per_page) }}">
+        {% include 'partials/users_pagination.html' %}
+    </div>
+</div>
+{% endif %}
+
+  <script>
+  (function(){
+    const input = document.getElementById('users-search');
+    const table = document.getElementById('users-table');
+    if (!input || !table) return;
+    function norm(s){ return (s||'').toString().toLowerCase().trim(); }
+    // Храним раскрытые ключи между автообновлениями
+    const LS_KEY = 'users_open_keys_ids';
+    function loadOpenSet(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch(_){ return new Set(); }
+    }
+    function saveOpenSet(set){
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(Array.from(set))); }catch(_){}
+    }
+    const openSet = loadOpenSet();
+    function getMainTbody(){
+      // Берём только главный tbody таблицы пользователей (первый уровень)
+      return table.tBodies && table.tBodies.length ? table.tBodies[0] : table.querySelector('tbody');
+    }
+    function getRows(){
+      // Только прямые дочерние строки главного tbody, исключая keys-row
+      const tbody = getMainTbody();
+      if (!tbody) return [];
+      return Array.from(tbody.children).filter(tr => tr.tagName === 'TR' && !tr.classList.contains('keys-row'));
+    }
+    function getKeysRowByUid(uid){ return document.getElementById('keys-' + uid); }
+    async function ensureKeysLoaded(uid){
+      const row = getKeysRowByUid(uid);
+      if (!row) return;
+      const body = row.querySelector('[data-lazy="keys"]');
+      if (!body) return;
+      if (body.getAttribute('data-loaded') === '1') return;
+      const src = row.getAttribute('data-src');
+      if (!src) return;
+      try{
+        const resp = await fetch(src, { headers: { 'Accept': 'text/html' }, credentials: 'same-origin' });
+        if (!resp.ok) return;
+        const html = await resp.text();
+        body.innerHTML = html;
+        body.setAttribute('data-loaded','1');
+      } catch(_){ }
+    }
+    function openKeysForUid(uid){
+      const row = getKeysRowByUid(uid);
+      if (!row) return;
+      row.style.display = '';
+      openSet.add(String(uid));
+      saveOpenSet(openSet);
+      // Подсветка/состояние кнопки
+      const btn = table.querySelector(`[data-toggle="keys"][data-user="${uid}"]`);
+      if (btn){
+        btn.classList.add('btn-secondary');
+        btn.classList.remove('btn-outline-secondary');
+      }
+    }
+    function closeKeysForUid(uid){
+      const row = getKeysRowByUid(uid);
+      if (!row) return;
+      row.style.display = 'none';
+      openSet.delete(String(uid));
+      saveOpenSet(openSet);
+      const btn = table.querySelector(`[data-toggle="keys"][data-user="${uid}"]`);
+      if (btn){
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-outline-secondary');
+      }
+    }
+    function restoreOpenedKeys(){
+      // Восстанавливаем состояние после перерисовки tbody
+      openSet.forEach(uid => {
+        const row = getKeysRowByUid(uid);
+        if (row) {
+          row.style.display = '';
+          const btn = table.querySelector(`[data-toggle="keys"][data-user="${uid}"]`);
+          if (btn){
+            btn.classList.add('btn-secondary');
+            btn.classList.remove('btn-outline-secondary');
+          }
+        }
+      });
+    }
+    function applyFilter(){
+      const q = norm(input.value);
+      const rows = getRows();
+      rows.forEach(tr => {
+        const id = norm(tr.querySelector('.user-id')?.textContent);
+        const username = norm(tr.querySelector('.user-username')?.textContent);
+        const ok = !q || id.includes(q) || username.includes(q);
+        tr.style.display = ok ? '' : 'none';
+      });
+      // Синхронизируем видимость строк ключей с видимостью родительской строки пользователя
+      // Показываем keys-row только если пользовательская строка видима и он числится открытым в openSet
+      const tbody = getMainTbody();
+      const allKeysRows = tbody ? Array.from(tbody.querySelectorAll(':scope > tr.keys-row')) : [];
+      allKeysRows.forEach(kr => {
+        const uid = (kr.id || '').replace('keys-', '');
+        const userRow = getRows().find(r => r.querySelector('.user-id')?.textContent?.trim() === uid);
+        const userVisible = userRow && userRow.style.display !== 'none';
+        const shouldShow = userVisible && openSet.has(String(uid));
+        kr.style.display = shouldShow ? '' : 'none';
+        const btn = table.querySelector(`[data-toggle="keys"][data-user="${uid}"]`);
+        if (btn){
+          btn.classList.toggle('btn-secondary', shouldShow);
+          btn.classList.toggle('btn-outline-secondary', !shouldShow);
+        }
+      });
+    }
+    input.addEventListener('input', applyFilter);
+    input.addEventListener('keyup', applyFilter);
+    input.addEventListener('search', applyFilter); // для очистки через крестик
+    // Синхронизируем поиск с сервером при паузе ввода (debounce)
+    (function(){
+      let t=null; const DEBOUNCE=400; const tbody=document.getElementById('users-tbody');
+      async function pushQuery(){
+        const q = encodeURIComponent(input.value||'');
+        const url = new URL(tbody.getAttribute('data-fetch-url'), window.location.origin);
+        url.searchParams.set('q', input.value||'');
+        url.searchParams.set('page','1');
+        try{
+          const resp = await fetch(url.toString(), { headers: { 'Accept': 'text/html' }, credentials: 'same-origin' });
+          const html = await resp.text();
+          if (html){ tbody.innerHTML = html; restoreOpenedKeys(); applyFilter(); }
+          // Важно: синхронизируем data-fetch-url с текущим фильтром,
+          // чтобы автообновление не сбрасывало результаты и не скрывало найденного пользователя
+          tbody.setAttribute('data-fetch-url', url.pathname + '?' + url.searchParams.toString());
+          // Перерисуем пагинацию
+          const pag = document.getElementById('users-pagination');
+          if (pag){
+            const purl = new URL(pag.getAttribute('data-src'), window.location.origin);
+            purl.searchParams.set('q', input.value||''); purl.searchParams.set('page','1');
+            const presp = await fetch(purl.toString(), { headers: { 'Accept': 'text/html' }, credentials: 'same-origin' });
+            const phtml = await presp.text(); if (phtml) pag.innerHTML = phtml;
+          }
+          // Обновим адресную строку
+          try {
+            history.replaceState(null,'', '/users?page=1' + (input.value ? ('&q=' + encodeURIComponent(input.value)) : ''));
+          } catch(_){ }
+        } catch(_){ }
+      }
+      input.addEventListener('input', ()=>{ clearTimeout(t); t=setTimeout(pushQuery, DEBOUNCE); });
+    })();
+    // При автообновлении tbody — снова применяем фильтр
+    (function(){
+      const tbody = document.getElementById('users-tbody');
+      if (!tbody) return;
+      let t = null;
+      const obs = new MutationObserver(() => {
+        clearTimeout(t);
+        t = setTimeout(() => { applyFilter(); restoreOpenedKeys(); }, 50);
+      });
+      obs.observe(tbody, { childList: true, subtree: true });
+    })();
+    // Пагинация без перезагрузки страницы (partial)
+    (function(){
+      const tbody = document.getElementById('users-tbody');
+      const pag = document.getElementById('users-pagination');
+      if (!tbody || !pag) return;
+      pag.addEventListener('click', async function(e){
+        const a = e.target.closest('a.page-link');
+        if (!a) return;
+        e.preventDefault();
+        const url = new URL(a.getAttribute('href'), window.location.origin);
+        try{
+          // table
+          const turl = new URL(tbody.getAttribute('data-fetch-url'), window.location.origin);
+          turl.searchParams.set('page', url.searchParams.get('page') || '1');
+          const qVal = url.searchParams.get('q') || (document.getElementById('users-search')?.value || '');
+          turl.searchParams.set('q', qVal);
+          const resp = await fetch(turl.toString(), { headers: { 'Accept':'text/html' }, credentials: 'same-origin' });
+          const html = await resp.text();
+          if (html){ tbody.innerHTML = html; restoreOpenedKeys(); applyFilter(); }
+          // pagination
+          const purl = new URL(pag.getAttribute('data-src'), window.location.origin);
+          purl.searchParams.set('page', turl.searchParams.get('page'));
+          purl.searchParams.set('q', turl.searchParams.get('q'));
+          const presp = await fetch(purl.toString(), { headers: { 'Accept':'text/html' }, credentials: 'same-origin' });
+          const phtml = await presp.text();
+          if (phtml) pag.innerHTML = phtml;
+          // sync data-fetch-url for auto-refresh
+          tbody.setAttribute('data-fetch-url', turl.pathname + '?' + turl.searchParams.toString());
+          // update URL bar (optional)
+          try {
+            const qp = turl.searchParams.get('q');
+            const pg = turl.searchParams.get('page') || '1';
+            history.replaceState(null,'', '/users?page=' + encodeURIComponent(pg) + (qp ? ('&q=' + encodeURIComponent(qp)) : ''));
+          } catch(_){ }
+        } catch(_){ }
+      });
+    })();
+    // Тоггл строки с ключами
+    table.addEventListener('click', function(e){
+      const btn = e.target.closest('[data-toggle="keys"]');
+      if (!btn) return;
+      const uid = btn.getAttribute('data-user');
+      const row = document.getElementById('keys-' + uid);
+      if (!row) return;
+      const isHidden = window.getComputedStyle(row).display === 'none';
+      if (isHidden){
+        openKeysForUid(uid);
+        ensureKeysLoaded(uid);
+      } else {
+        closeKeysForUid(uid);
+      }
+    });
+
+    // Открытие модалки баланса с предустановленным знаком (+/-)
+    table.addEventListener('click', async function(e){
+      const btn = e.target.closest('.btn-user-balance-sign');
+      if (!btn) return;
+      const uid = btn.getAttribute('data-uid');
+      const uname = btn.getAttribute('data-username') || 'N/A';
+      const balance = btn.getAttribute('data-balance') || '0.00';
+      const sign = btn.getAttribute('data-sign') || '';
+      let refs = [];
+      try {
+        const resp = await fetch(`{{ url_for('user_referrals_json', user_id=0) }}`.replace('/0/', `/${uid}/`), { headers: { 'Accept':'application/json' }, credentials: 'same-origin' });
+        const data = await resp.json();
+        refs = (data && data.ok) ? (data.items||[]) : [];
+      } catch(_){ refs = []; }
+
+      const modalEl = document.getElementById('balanceModal');
+      const bmUser = modalEl.querySelector('#bm-user');
+      const bmBal = modalEl.querySelector('#bm-balance');
+      const bmForm = modalEl.querySelector('#bm-form');
+      const bmCount = modalEl.querySelector('#bm-refcount');
+      const bmList = modalEl.querySelector('#bm-reflist');
+      const deltaInput = bmForm.querySelector('input[name="delta"]');
+
+      bmUser.textContent = `@${uname} (#${uid})`;
+      bmBal.textContent = balance;
+      bmForm.action = `{{ url_for('adjust_balance_route', user_id=0) }}`.replace('/0/', `/${uid}/`);
+      bmCount.textContent = refs.length;
+      bmList.innerHTML = refs.map(r => `<li>#${r.telegram_id} — @${(r.username||'N/A')} · ${r.registration_date}</li>`).join('');
+
+      // Проставляем знак и ставим курсор в конец
+      try {
+        deltaInput.value = sign;
+        deltaInput.focus();
+        const len = deltaInput.value.length;
+        deltaInput.setSelectionRange(len, len);
+      } catch(_){ }
+
+      // Показываем модальное окно
+      modalEl.style.display = 'flex';
+      modalEl.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    });
+
+    // AJAX-сабмит формы изменения баланса (показываем тост, не перезагружаем страницу)
+    (function(){
+      const modalEl = document.getElementById('balanceModal');
+      if (!modalEl) return;
+      const form = modalEl.querySelector('#bm-form');
+      if (!form) return;
+      form.addEventListener('submit', async function(ev){
+        ev.preventDefault();
+        try{
+          const fd = new FormData(form);
+          // гарантируем csrf
+          if (!fd.get('csrf_token')){
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            const token = meta ? meta.getAttribute('content') : '';
+            if (token) fd.append('csrf_token', token);
+          }
+          const resp = await fetch(form.action, {
+            method: 'POST',
+            body: fd,
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin'
+          });
+          const data = await resp.json().catch(()=>null);
+          if (resp.ok && data && data.ok){
+            try { window.showToast('success', data.message || 'Баланс изменён.'); } catch(_){ }
+            try { closeBalanceModal(); } catch(_){ }
+            try { await window.refreshContainerById('users-tbody'); } catch(_){ }
+          } else {
+            const msg = (data && data.message) || (data && data.error) || 'Не удалось изменить баланс';
+            try { window.showToast('danger', msg); } catch(_){ }
+          }
+        } catch(_){
+          try { window.showToast('danger', 'Ошибка сети'); } catch(__){}
+        }
+      });
+    })();
+  })();
+  </script>
+
+<script>
+function closeBalanceModal() {
+    const modal = document.getElementById('balanceModal');
+    if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }, 200);
+    }
+}
+
+// Закрытие модального окна по клику на overlay
+document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal-overlay')) {
+        closeBalanceModal();
+    }
+});
+</script>
+
+<style>
+/* Users Page Styles */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.header-content h1 {
+    font-size: 2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0 0 var(--space-xs) 0;
+}
+
+.header-content p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    padding: var(--space-sm) var(--space-md) var(--space-sm) 2.5rem;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    width: 300px;
+    transition: all var(--transition-fast);
+    font-family: inherit;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(174, 62, 201, 0.1);
+    background: var(--bg-hover);
+}
+
+.search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-icon {
+    position: absolute;
+    left: var(--space-sm);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Table Styles */
+.table-container {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+}
+
+.modern-table thead {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+}
+
+.modern-table th {
+    padding: var(--space-md);
+    text-align: left;
+    font-weight: var(--font-semibold);
+    color: white;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.modern-table td {
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--glass-border);
+    vertical-align: middle;
+}
+
+.user-row:hover {
+    background: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.user-id code {
+    background: var(--glass-bg);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    color: var(--primary-color);
+}
+
+.username-link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: var(--font-medium);
+    transition: color var(--transition-fast);
+}
+
+.username-link:hover {
+    color: var(--primary-light);
+    text-decoration: underline;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.active {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.status-badge.banned {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.status-badge.expired {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.status-badge.inactive {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6b7280;
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.keys-count {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+}
+
+.count-number {
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.count-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.balance-amount {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+}
+
+.amount {
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.currency {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.action-buttons .btn {
+    padding: var(--space-xs);
+    min-width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Keys Row */
+.keys-row {
+    background: var(--glass-bg);
+}
+
+.keys-card {
+    padding: var(--space-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    margin: var(--space-sm) 0;
+}
+
+.keys-header h4 {
+    margin: 0 0 var(--space-sm) 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+    padding: var(--space-lg);
+}
+
+.pagination {
+    display: flex;
+    gap: var(--space-xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pagination li {
+    display: flex;
+}
+
+.pagination a,
+.pagination span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    min-width: 40px;
+    height: 40px;
+}
+
+.pagination a:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.pagination .active span {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+}
+
+.modal-container {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.9);
+    transition: transform 0.2s ease;
+}
+
+.modal-overlay.show .modal-container {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    background: rgba(var(--text-muted-rgb), 0.1);
+    color: var(--text-primary);
+}
+
+.modal-content {
+    padding: var(--space-lg);
+}
+
+.user-info {
+    padding: var(--space-sm);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+}
+
+.balance-display {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+}
+
+.balance-amount {
+    font-size: 1.5rem;
+    font-weight: var(--font-bold);
+    color: var(--primary-color);
+}
+
+.balance-currency {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+.input-group {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.input-group .form-input {
+    flex: 1;
+}
+
+.referrals-section {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--glass-border);
+}
+
+.referrals-title {
+    margin: 0 0 var(--space-sm) 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.referrals-count {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.referrals-list {
+    max-height: 180px;
+    overflow-y: auto;
+    padding: var(--space-sm);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+}
+
+.referrals-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.referrals-list li {
+    padding: var(--space-xs) 0;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.referrals-list li:last-child {
+    border-bottom: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+    
+    .search-input {
+        width: 100%;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+</style>
+
+{% endblock %}
+

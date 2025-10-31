@@ -1,0 +1,658 @@
+{% extends 'base.html' %}
+
+{% block title %}Поддержка - Remnawave Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1 class="page-title">Поддержка</h1>
+        <p class="page-subtitle">Список обращений и их статусы</p>
+    </div>
+    <div class="header-actions">
+        <div class="filter-buttons">
+            <a class="filter-btn {% if not filter_status %}active{% endif %}" href="{{ url_for('support_list_page') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M7 12h10M10 18h4"/>
+                </svg>
+                Все ({{ all_count }})
+            </a>
+            <a class="filter-btn {% if filter_status == 'open' %}active{% endif %}" href="{{ url_for('support_list_page', status='open') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+                Открытые ({{ open_count }})
+            </a>
+            <a class="filter-btn {% if filter_status == 'closed' %}active{% endif %}" href="{{ url_for('support_list_page', status='closed') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22,4 12,14.01 9,11.01"/>
+                </svg>
+                Закрытые ({{ closed_count }})
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if tickets %}
+<!-- Support Tickets Table -->
+<div class="modern-card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Обращения в поддержку</h3>
+            <p class="card-subtitle">Управление тикетами пользователей</p>
+        </div>
+    </div>
+    <div class="card-content">
+        <div class="table-container">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Пользователь</th>
+                        <th>Тема</th>
+                        <th>Статус</th>
+                        <th>Обновлен</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="support-tbody"
+                       data-fetch-url="{{ url_for('support_table_partial', status=filter_status, page=current_page) }}"
+                       data-fetch-interval="10000">
+                    {% include 'partials/support_table.html' %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination-container">
+        <div class="pagination-info">
+            <span class="pagination-text">Стр. {{ current_page }} из {{ total_pages }}</span>
+        </div>
+        <div class="pagination">
+            {% if current_page > 1 %}
+            <a class="pagination-btn" href="{{ url_for('support_list_page', status=filter_status, page=current_page-1) }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15,18 9,12 15,6"/>
+                </svg>
+                Назад
+            </a>
+            {% endif %}
+            {% for page_num in range(1, total_pages + 1) %}
+            {% if page_num == current_page %}
+            <span class="pagination-btn active">{{ page_num }}</span>
+            {% else %}
+            <a class="pagination-btn" href="{{ url_for('support_list_page', status=filter_status, page=page_num) }}">{{ page_num }}</a>
+            {% endif %}
+            {% endfor %}
+            {% if current_page < total_pages %}
+            <a class="pagination-btn" href="{{ url_for('support_list_page', status=filter_status, page=current_page+1) }}">
+                Вперед
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+{% else %}
+<!-- Empty State -->
+<div class="empty-state">
+    <div class="empty-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2 -2v-10a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2z"/>
+            <path d="M8 21v-4a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v4"/>
+        </svg>
+    </div>
+    <h3 class="empty-title">Нет обращений</h3>
+    <p class="empty-subtitle">Обращения в поддержку появятся здесь</p>
+</div>
+{% endif %}
+
+<style>
+/* Support Page Styles */
+.filter-buttons {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.filter-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    transition: all var(--transition-fast);
+}
+
+.filter-btn:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.filter-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.pagination-info {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.pagination {
+    display: flex;
+    gap: var(--space-xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pagination-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    min-width: 40px;
+    height: 40px;
+    justify-content: center;
+}
+
+.pagination-btn:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    text-decoration: none;
+}
+
+.pagination-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Empty State */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xxl);
+    text-align: center;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    margin-top: var(--space-xl);
+}
+
+.empty-icon {
+    color: var(--text-muted);
+    margin-bottom: var(--space-lg);
+}
+
+.empty-title {
+    font-size: 1.5rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0 0 var(--space-sm) 0;
+}
+
+.empty-subtitle {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Table Styles */
+.ticket-row:hover {
+    background: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.ticket-id {
+    font-weight: var(--font-bold);
+    color: var(--primary-color);
+}
+
+.ticket-user {
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+}
+
+.ticket-subject {
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.open {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.status-badge.closed {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.ticket-updated {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.action-buttons .btn {
+    padding: var(--space-xs);
+    min-width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+    
+    .filter-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .pagination-container {
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .ticket-subject {
+        max-width: 150px;
+    }
+}
+
+/* Enhanced Support Table Styles */
+.modern-table {
+    table-layout: auto;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.modern-table th {
+    padding: var(--space-lg);
+    text-align: left;
+    font-weight: var(--font-semibold);
+    color: white;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.modern-table td {
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--glass-border);
+    vertical-align: middle;
+    height: auto;
+    min-height: 60px;
+}
+
+.ticket-row {
+    transition: all var(--transition-fast);
+}
+
+.ticket-row:hover {
+    background: rgba(var(--primary-color-rgb), 0.05);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Ticket ID Styling */
+.ticket-id {
+    width: 150px;
+    min-width: 150px;
+    vertical-align: middle;
+}
+
+.ticket-number {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    justify-content: center;
+}
+
+.ticket-prefix {
+    color: var(--primary-color);
+    font-weight: var(--font-bold);
+    font-size: 1rem;
+}
+
+.ticket-number-value {
+    font-family: 'Fira Code', monospace;
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+}
+
+/* User Info Styling */
+.user-info {
+    width: 180px;
+    min-width: 180px;
+    vertical-align: middle;
+}
+
+.user-id {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-id code {
+    background: var(--glass-bg);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    border: 1px solid var(--glass-border);
+    display: inline-block;
+}
+
+/* Subject Styling */
+.ticket-subject {
+    min-width: 500px;
+    flex: 1;
+    width: auto;
+    vertical-align: middle;
+}
+
+.subject-content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.subject-text {
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    overflow: visible;
+    display: block;
+    width: 100%;
+}
+
+/* Status Styling */
+.ticket-status {
+    width: 150px;
+    min-width: 150px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-full);
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 auto;
+}
+
+.status-badge.open {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.status-badge.closed {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6b7280;
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-badge.open .status-dot {
+    animation: pulse 2s infinite;
+}
+
+/* Updated Styling */
+.ticket-updated {
+    width: 180px;
+    min-width: 180px;
+    text-align: right;
+    vertical-align: middle;
+}
+
+.updated-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-xs);
+    justify-content: center;
+}
+
+.updated-date {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+}
+
+.updated-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: 'Fira Code', monospace;
+}
+
+/* Actions Styling */
+.ticket-actions {
+    width: 150px;
+    min-width: 150px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.action-buttons {
+    display: flex;
+    gap: var(--space-xs);
+    justify-content: center;
+}
+
+.action-buttons .btn {
+    padding: var(--space-sm);
+    min-width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    font-size: 0.9rem;
+}
+
+.action-buttons .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Button Styles for Support Actions */
+.btn-warning {
+    background: #f59e0b;
+    color: white;
+    border: none;
+}
+
+.btn-warning:hover {
+    background: #d97706;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.btn-success {
+    background: #22c55e;
+    color: white;
+    border: none;
+}
+
+.btn-success:hover {
+    background: #16a34a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.btn-secondary {
+    background: var(--glass-bg);
+    color: var(--text-muted);
+    border: 1px solid var(--glass-border);
+    opacity: 0.6;
+}
+
+.btn-secondary:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.btn-secondary:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Animations */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Enhanced Responsive */
+@media (min-width: 1400px) {
+    .modern-table {
+        font-size: 1.1rem;
+    }
+    
+    .modern-table th,
+    .modern-table td {
+        padding: var(--space-xl);
+    }
+    
+    .ticket-subject {
+        min-width: 500px;
+    }
+    
+    .subject-text {
+        font-size: 1.1rem;
+        -webkit-line-clamp: 4;
+    }
+}
+
+@media (max-width: 1200px) {
+    .ticket-subject {
+        min-width: 350px;
+    }
+    
+    .subject-text {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .action-buttons {
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .ticket-number-value,
+    .user-id code {
+        font-size: 0.75rem;
+    }
+    
+    .subject-text {
+        font-size: 0.8rem;
+    }
+}
+</style>
+
+{% endblock %}

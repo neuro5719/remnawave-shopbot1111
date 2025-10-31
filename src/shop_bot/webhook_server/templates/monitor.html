@@ -1,0 +1,2119 @@
+{% extends "base.html" %}
+
+{% block title %}Мониторинг - Remnawave Admin Panel{% endblock %}
+
+{% block content %}
+<div class="monitor-container">
+  <div class="monitor-header">
+    <div class="header-content">
+      <h1 class="monitor-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 20V10"/>
+          <path d="M12 20V4"/>
+          <path d="M6 20v-6"/>
+        </svg>
+        Мониторинг системы
+      </h1>
+      <p class="monitor-subtitle">Состояние панели и серверов в реальном времени</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" id="refresh-all">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <polyline points="1 20 1 14 7 14"/>
+          <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+        </svg>
+        Обновить все
+      </button>
+    </div>
+  </div>
+
+
+<!-- System Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon cpu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+            </div>
+            <div class="stat-trend" id="cpu-trend"></div>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="cpu-stat">—</div>
+            <div class="stat-label">Процессор</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon memory">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/>
+                    <rect x="9" y="9" width="6" height="6"/>
+                    <line x1="9" y1="1" x2="9" y2="4"/>
+                    <line x1="15" y1="1" x2="15" y2="4"/>
+                    <line x1="9" y1="20" x2="9" y2="23"/>
+                    <line x1="15" y1="20" x2="15" y2="23"/>
+                </svg>
+            </div>
+            <div class="stat-trend" id="memory-trend"></div>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="memory-stat">—</div>
+            <div class="stat-label">Память</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon disk">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="6"/>
+                    <circle cx="12" cy="12" r="2"/>
+                </svg>
+            </div>
+            <div class="stat-trend" id="disk-trend"></div>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="disk-stat">—</div>
+            <div class="stat-label">Диск</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon network">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+            </div>
+            <div class="stat-trend" id="network-trend"></div>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="network-stat">—</div>
+            <div class="stat-label">Сеть</div>
+        </div>
+    </div>
+</div>
+
+
+<div class="monitor-layout">
+  <div class="monitor-main">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <path d="M3 3v18h18"/>
+            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+          </svg>
+          График производительности
+        </h3>
+        <div class="period-selector">
+          <input type="radio" class="period-input" name="chart-period" id="period-1h" value="1" checked>
+          <label class="period-btn" for="period-1h">1ч</label>
+          <input type="radio" class="period-input" name="chart-period" id="period-6h" value="6">
+          <label class="period-btn" for="period-6h">6ч</label>
+          <input type="radio" class="period-input" name="chart-period" id="period-24h" value="24">
+          <label class="period-btn" for="period-24h">24ч</label>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="chart-container">
+          <canvas id="main-chart" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="monitor-sidebar">
+    <div class="server-card">
+      <div class="server-card-header">
+        <h3 class="server-title" id="local-panel-header">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          Текущий сервер
+        </h3>
+      </div>
+      <div class="server-card-body">
+        <div id="local-metrics" class="monitor-details">Загрузка…</div>
+        <div class="mt-3">
+          <canvas id="local-mini-chart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="servers-section">
+  <div class="servers-grid">
+    <div class="hosts-card">
+      <div class="hosts-header">
+        <h3 class="hosts-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          Серверы (xui_hosts)
+        </h3>
+        <span class="hosts-badge" id="hosts-count">{{ hosts|length }}</span>
+      </div>
+      <div class="hosts-body">
+        {% if hosts %}
+          <div class="servers-list">
+          {% for h in hosts %}
+            <div class="server-item" data-host="{{ h.host_name }}">
+              <div class="server-header">
+                <div class="server-info">
+                  <div class="server-name">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                      <line x1="8" y1="21" x2="16" y2="21"/>
+                      <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    {{ h.host_name }}
+                  </div>
+                  <div class="server-url">{{ h.host_url or 'URL не указан' }}</div>
+                </div>
+                <div class="server-status">
+                  <div class="status-indicator" id="host-status-{{ loop.index }}"></div>
+                  <button class="btn btn-outline-primary btn-sm server-item" data-host="{{ h.host_name }}" data-target="#host-{{ loop.index }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="23 4 23 10 17 10"/>
+                      <polyline points="1 20 1 14 7 14"/>
+                      <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="server-metrics" id="host-{{ loop.index }}">
+                <div class="loading-spinner"></div>
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 16px;">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <p>Хосты не добавлены</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ssh-card">
+      <div class="ssh-header">
+        <h3 class="ssh-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7"/>
+            <polyline points="16,2 16,8 22,8"/>
+          </svg>
+          SSH-цели
+        </h3>
+        <span class="ssh-badge" id="targets-count">{{ ssh_targets|length }}</span>
+      </div>
+      <div class="ssh-body">
+        {% if ssh_targets %}
+          <div class="servers-list">
+          {% for t in ssh_targets %}
+            <div class="server-item" data-target="{{ t.target_name }}">
+              <div class="server-header">
+                <div class="server-info">
+                  <div class="server-name">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                      <path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7"/>
+                      <polyline points="16,2 16,8 22,8"/>
+                    </svg>
+                    {{ t.target_name }}
+                  </div>
+                  <div class="server-url">{{ t.ssh_host }}:{{ t.ssh_port or 22 }}</div>
+                </div>
+                <div class="server-status">
+                  <div class="status-indicator" id="target-status-{{ loop.index }}"></div>
+                  <button class="btn btn-outline-warning btn-sm ssh-target" data-target-name="{{ t.target_name }}" data-target="#target-{{ loop.index }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="23 4 23 10 17 10"/>
+                      <polyline points="1 20 1 14 7 14"/>
+                      <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="server-metrics" id="target-{{ loop.index }}">
+                <div class="loading-spinner"></div>
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 16px;">
+              <path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7"/>
+              <polyline points="16,2 16,8 22,8"/>
+            </svg>
+            <p>SSH-цели не добавлены</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script>
+(function(){
+  // Глобальные переменные
+  let mainChart = null;
+  let localMiniChart = null;
+  let autoRefreshInterval = null;
+  let isAutoRefresh = false;
+  let currentPeriod = 1; // часы
+  
+  // Переменные для отслеживания скорости сети
+  let lastNetworkData = null;
+  let lastNetworkTime = null;
+  
+  // Ключи для localStorage
+  const NETWORK_DATA_KEY = 'monitor_network_data';
+  const NETWORK_TIME_KEY = 'monitor_network_time';
+
+  // Утилиты
+  async function fetchJSON(url){
+    try {
+      const resp = await fetch(url, { credentials: 'same-origin' });
+      return await resp.json();
+    } catch(e){ 
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  function fmtBytes(n){ 
+    if(n==null) return '—';
+    const units=['B','KB','MB','GB','TB']; 
+    let i=0, x=Number(n); 
+    while(x>=1024 && i<units.length-1){ x/=1024; i++; }
+    return x.toFixed(1)+' '+units[i];
+  }
+
+  function fmtPct(x){ 
+    return (x==null)?'—':(Number(x).toFixed(1)+'%'); 
+  }
+
+  function secsToDHMS(s){ 
+    if(!s&&s!==0) return '—'; 
+    s=Number(s);
+    const d=Math.floor(s/86400); s%=86400; 
+    const h=Math.floor(s/3600); s%=3600; 
+    const m=Math.floor(s/60); 
+    const sec=s%60;
+    const parts=[]; 
+    if(d) parts.push(d+'д'); 
+    if(h) parts.push(h+'ч'); 
+    if(m) parts.push(m+'м'); 
+    if(sec && parts.length===0) parts.push(sec+'с');
+    return parts.join(' ');
+  }
+
+  // ===== Notifications helpers (global toasts) =====
+  function shouldThrottle(key, cooldownMs) {
+    try {
+      const now = Date.now();
+      const raw = localStorage.getItem('notif_throttle');
+      const map = raw ? JSON.parse(raw) : {};
+      const last = map[key] || 0;
+      if (now - last < cooldownMs) return true;
+      map[key] = now;
+      localStorage.setItem('notif_throttle', JSON.stringify(map));
+      return false;
+    } catch(_) { return false; }
+  }
+
+  function extractPercents(data) {
+    const cpu = (data && (data.cpu_percent != null ? Number(data.cpu_percent) : (data.cpu && data.cpu.percent != null ? Number(data.cpu.percent) : null)));
+    const mem = (data && (data.memory_percent != null ? Number(data.memory_percent) : (data.memory && data.memory.percent != null ? Number(data.memory.percent) : null)));
+    const disk = (data && (data.disk_percent != null ? Number(data.disk_percent) : (Array.isArray(data.disks) && data.disks[0] && data.disks[0].percent != null ? Number(data.disks[0].percent) : null)));
+    return { cpu, mem, disk };
+  }
+
+  function notifyServerStatus(kind, name, data) {
+    const cooldownWarn = 2 * 60 * 1000;  // 2 мин
+    const cooldownErr = 5 * 60 * 1000;   // 5 мин
+    const ok = data && (data.ok === true || data.success === true || data.uname !== undefined || data.platform !== undefined);
+    if (!ok) {
+      const key = `${kind}:${name}:offline`;
+      if (!shouldThrottle(key, cooldownErr) && typeof showNotification === 'function') {
+        showNotification(`${kind} ${name}: оффлайн или недоступен`, 'error', 8000);
+      }
+      return;
+    }
+    const { cpu, mem, disk } = extractPercents(data);
+    if (cpu != null && cpu >= 95) {
+      const key = `${kind}:${name}:cpu_crit`;
+      if (!shouldThrottle(key, cooldownErr) && typeof showNotification === 'function') {
+        showNotification(`${kind} ${name}: критическая нагрузка CPU ${cpu}%`, 'error', 8000);
+      }
+    } else if (cpu != null && cpu >= 85) {
+      const key = `${kind}:${name}:cpu_warn`;
+      if (!shouldThrottle(key, cooldownWarn) && typeof showNotification === 'function') {
+        showNotification(`${kind} ${name}: высокая нагрузка CPU ${cpu}%`, 'warning', 6000);
+      }
+    }
+    if (mem != null && mem >= 90) {
+      const key = `${kind}:${name}:mem_warn`;
+      if (!shouldThrottle(key, cooldownWarn) && typeof showNotification === 'function') {
+        showNotification(`${kind} ${name}: мало памяти (${mem}%)`, 'warning', 6000);
+      }
+    }
+    if (disk != null && disk >= 95) {
+      const key = `${kind}:${name}:disk_warn`;
+      if (!shouldThrottle(key, cooldownWarn) && typeof showNotification === 'function') {
+        showNotification(`${kind} ${name}: мало места на диске (${disk}%)`, 'warning', 6000);
+      }
+    }
+  }
+
+  function getStatusColor(value, thresholds = { warning: 70, critical: 90 }) {
+    if (value == null) return 'text-muted';
+    if (value >= thresholds.critical) return 'text-danger';
+    if (value >= thresholds.warning) return 'text-warning';
+    return 'text-success';
+  }
+
+  function getStatusIndicator(value, thresholds = { warning: 70, critical: 90 }) {
+    if (value == null) return 'bg-secondary';
+    if (value >= thresholds.critical) return 'bg-danger pulse';
+    if (value >= thresholds.warning) return 'bg-warning';
+    return 'bg-success';
+  }
+
+  // Функция для вычисления скорости сети
+  function calculateNetworkSpeed(currentData, sourceId = 'default') {
+    const now = Date.now();
+    
+    // Отладочная информация
+    console.log(`calculateNetworkSpeed для ${sourceId}:`, {
+      currentData: currentData,
+      bytes_sent: currentData.bytes_sent,
+      bytes_recv: currentData.bytes_recv
+    });
+    
+    // Создаем уникальные ключи для каждого источника
+    const dataKey = `${NETWORK_DATA_KEY}_${sourceId}`;
+    const timeKey = `${NETWORK_TIME_KEY}_${sourceId}`;
+    
+    // Загружаем предыдущие данные из localStorage
+    try {
+      const savedData = localStorage.getItem(dataKey);
+      const savedTime = localStorage.getItem(timeKey);
+      
+      if (savedData && savedTime) {
+        lastNetworkData = JSON.parse(savedData);
+        lastNetworkTime = parseInt(savedTime);
+      }
+    } catch (e) {
+      console.warn('Ошибка загрузки данных сети из localStorage:', e);
+    }
+    
+    if (!lastNetworkData || !lastNetworkTime) {
+      console.log(`Нет предыдущих данных для ${sourceId}, сохраняем текущие как начальную точку`);
+      // Сохраняем текущие данные как начальную точку
+      lastNetworkData = currentData;
+      lastNetworkTime = now;
+      
+      try {
+        localStorage.setItem(dataKey, JSON.stringify(currentData));
+        localStorage.setItem(timeKey, now.toString());
+      } catch (e) {
+        console.warn('Ошибка сохранения данных сети в localStorage:', e);
+      }
+      
+      return { upSpeed: 0, downSpeed: 0, totalSpeed: 0 };
+    }
+    
+    const timeDiff = (now - lastNetworkTime) / 1000; // секунды
+    if (timeDiff < 1) {
+      console.log(`Время между обновлениями слишком мало для ${sourceId}: ${timeDiff}с`);
+      return { upSpeed: 0, downSpeed: 0, totalSpeed: 0 };
+    }
+    
+    const bytesUpDiff = (currentData.bytes_sent || 0) - (lastNetworkData.bytes_sent || 0);
+    const bytesDownDiff = (currentData.bytes_recv || 0) - (lastNetworkData.bytes_recv || 0);
+    
+    const upSpeed = Math.max(0, bytesUpDiff / timeDiff);
+    const downSpeed = Math.max(0, bytesDownDiff / timeDiff);
+    const totalSpeed = upSpeed + downSpeed;
+    
+    console.log(`Скорость вычислена для ${sourceId}:`, {
+      timeDiff: timeDiff,
+      bytesUpDiff: bytesUpDiff,
+      bytesDownDiff: bytesDownDiff,
+      upSpeed: upSpeed,
+      downSpeed: downSpeed,
+      totalSpeed: totalSpeed
+    });
+    
+    // Сохраняем новые данные
+    lastNetworkData = currentData;
+    lastNetworkTime = now;
+    
+    try {
+      localStorage.setItem(dataKey, JSON.stringify(currentData));
+      localStorage.setItem(timeKey, now.toString());
+    } catch (e) {
+      console.warn('Ошибка сохранения данных сети в localStorage:', e);
+    }
+    
+    return { upSpeed, downSpeed, totalSpeed };
+  }
+
+  // Обновление статистических карточек
+  function updateStatsCards(data) {
+    if (!data || !data.ok) return;
+
+    // Определяем тип данных (локальные или удаленные)
+    const isRemote = data.uname !== undefined; // удаленные данные имеют поле uname
+    
+    let cpu, mem, disk, net;
+    
+    if (isRemote) {
+      // Данные удаленного сервера
+      cpu = { percent: data.cpu_percent || 0, count_logical: data.cpu_count || '—' };
+      mem = { 
+        percent: data.memory_percent || 0, 
+        used: (data.memory_used_mb || 0) * 1024 * 1024, // конвертируем МБ в байты
+        total: (data.memory_total_mb || 0) * 1024 * 1024
+      };
+      disk = { percent: data.disk_percent || 0, mountpoint: data.disk_mountpoint || '/' };
+      net = { 
+        bytes_sent: data.network_sent || 0, 
+        bytes_recv: data.network_recv || 0,
+        packets_sent: data.network_packets_sent || 0,
+        packets_recv: data.network_packets_recv || 0
+      };
+    } else {
+      // Локальные данные
+      cpu = data.cpu || {};
+      mem = data.memory || {};
+      // Используем общий процент диска для согласованности с графиком
+      // Если есть общий disk_percent, используем его, иначе берем первый диск
+      const diskPercent = data.disk_percent !== undefined ? data.disk_percent : (data.disks?.[0]?.percent || 0);
+      disk = { percent: diskPercent, mountpoint: data.disks?.[0]?.mountpoint || '/' };
+      
+      // Отладочная информация для диска
+      console.log('Данные диска:', {
+        disk_percent: data.disk_percent,
+        first_disk_percent: data.disks?.[0]?.percent,
+        final_disk_percent: diskPercent,
+        disks: data.disks
+      });
+      net = data.net || {};
+    }
+
+    // Процессор
+    document.getElementById('cpu-stat').innerHTML = `
+      <span class="${getStatusColor(cpu.percent)}">${fmtPct(cpu.percent)}</span>
+    `;
+    document.getElementById('cpu-trend').innerHTML = `
+      <small class="text-muted">${cpu.count_logical || '—'} ядер</small>
+    `;
+
+    // Память
+    document.getElementById('memory-stat').innerHTML = `
+      <span class="${getStatusColor(mem.percent)}">${fmtPct(mem.percent)}</span>
+    `;
+    document.getElementById('memory-trend').innerHTML = `
+      <small class="text-muted">${fmtBytes(mem.used || 0)} / ${fmtBytes(mem.total || 0)}</small>
+    `;
+
+    // Диск
+    document.getElementById('disk-stat').innerHTML = `
+      <span class="${getStatusColor(disk.percent)}">${fmtPct(disk.percent)}</span>
+    `;
+    document.getElementById('disk-trend').innerHTML = `
+      <small class="text-muted">${disk.mountpoint || '—'}</small>
+    `;
+
+    // Сеть - вычисляем скорость
+    console.log('Данные сети для карточек:', {
+      isRemote: isRemote,
+      net: net,
+      rawData: data
+    });
+    
+    // Для карточек используем уже вычисленную скорость из детальной информации
+    // если она доступна, иначе вычисляем самостоятельно
+    let networkSpeed;
+    if (window.lastCalculatedNetworkSpeed && window.lastCalculatedNetworkSpeed.sourceId !== 'stats_cards') {
+      console.log('Используем скорость из детальной информации для карточек');
+      networkSpeed = window.lastCalculatedNetworkSpeed.speed;
+    } else {
+      networkSpeed = calculateNetworkSpeed(net, 'stats_cards');
+    }
+    
+    // Сохраняем вычисленную скорость для возможного использования другими компонентами
+    window.lastCalculatedNetworkSpeed = {
+      sourceId: 'stats_cards',
+      speed: networkSpeed,
+      timestamp: Date.now()
+    };
+    const netUp = fmtBytes(net.bytes_sent || 0);
+    const netDown = fmtBytes(net.bytes_recv || 0);
+    const netPackets = (net.packets_sent || 0) + (net.packets_recv || 0);
+    const netTotal = (net.bytes_sent || 0) + (net.bytes_recv || 0);
+    const netTotalFormatted = fmtBytes(netTotal);
+    
+    // Отладочная информация
+    console.log('Сетевые данные (карточки):', {
+      source: 'stats_cards',
+      bytes_sent: net.bytes_sent,
+      bytes_recv: net.bytes_recv,
+      packets_sent: net.packets_sent,
+      packets_recv: net.packets_recv,
+      speed: networkSpeed,
+      speedUp: fmtBytes(networkSpeed.upSpeed),
+      speedDown: fmtBytes(networkSpeed.downSpeed),
+      speedTotal: fmtBytes(networkSpeed.totalSpeed)
+    });
+    
+    // Отображаем текущую скорость
+    const speedUp = fmtBytes(networkSpeed.upSpeed) + '/с';
+    const speedDown = fmtBytes(networkSpeed.downSpeed) + '/с';
+    const speedTotal = fmtBytes(networkSpeed.totalSpeed) + '/с';
+    
+    document.getElementById('network-stat').innerHTML = `
+      <span class="text-info">${speedTotal}</span>
+    `;
+    document.getElementById('network-trend').innerHTML = `
+      <small class="text-muted">↑${speedUp} ↓${speedDown}</small>
+      <br><small class="text-muted">📦 ${netPackets.toLocaleString()} пакетов</small>
+    `;
+  }
+
+  // Рендеринг локальных метрик
+  function renderLocal(el, data){
+    if(!data || !data.ok){ 
+      el.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>'+(data && data.error ? data.error : 'Ошибка')+'</div>'; 
+      return; 
+    }
+    
+    const cpu = data.cpu||{}; 
+    const mem = data.memory||{}; 
+    const sw = data.swap||{}; 
+    const net = data.net||{};
+    
+    // Определяем данные диска для локальных данных
+    const diskPercent = data.disk_percent !== undefined ? data.disk_percent : (data.disks?.[0]?.percent || 0);
+    const disk = { percent: diskPercent, mountpoint: data.disks?.[0]?.mountpoint || '/' };
+    
+    // Вычисляем скорость сети
+    const networkSpeed = calculateNetworkSpeed(net, 'local_details');
+    
+    // Сохраняем вычисленную скорость для карточек
+    window.lastCalculatedNetworkSpeed = {
+      sourceId: 'local_details',
+      speed: networkSpeed,
+      timestamp: Date.now()
+    };
+    
+    // Отладочная информация для локальных данных
+    console.log('Локальные сетевые данные (детали):', {
+      source: 'local_details',
+      bytes_sent: net.bytes_sent,
+      bytes_recv: net.bytes_recv,
+      packets_sent: net.packets_sent,
+      packets_recv: net.packets_recv,
+      speed: networkSpeed
+    });
+    
+    const disks = (data.disks||[]).map(d => `
+      <div class="disk-item d-flex justify-content-between align-items-center py-1">
+        <span class="text-muted small">${d.mountpoint||d.device}</span>
+        <div class="d-flex align-items-center gap-2">
+          <div class="progress" style="width: 100%; height: 6px;">
+            <div class="progress-bar ${getStatusColor(d.percent, { warning: 80, critical: 95 }).replace('text-', 'bg-')}" 
+                 style="width: ${d.percent || 0}%"></div>
+          </div>
+          <span class="small ${getStatusColor(d.percent)}">${fmtPct(d.percent)}</span>
+        </div>
+      </div>
+    `).join('');
+
+  el.innerHTML = `
+      <div class="monitor-info" style="position: relative;">
+        <div class="metrics-grid">
+          <div class="metric-card metric-os">
+            <div class="metric-label"><i class="fas fa-server text-primary me-2"></i> ОС</div>
+            <div class="metric-value ellipsis" title="${data.platform||''}">${data.platform||'—'}</div>
+          </div>
+          <div class="metric-card metric-uptime">
+            <div class="metric-label"><i class="fas fa-clock text-info me-2"></i> Время работы</div>
+            <div class="metric-value">${secsToDHMS(data.uptime_sec)}</div>
+          </div>
+          <div class="metric-card metric-cpu">
+            <div class="metric-label"><i class="fas fa-microchip text-primary me-2"></i> Процессор</div>
+            <div class="metric-value ${getStatusColor(cpu.percent)}">${fmtPct(cpu.percent)}</div>
+          </div>
+          <div class="metric-card metric-load">
+            <div class="metric-label"><i class="fas fa-chart-line text-primary me-2"></i> Нагрузка</div>
+            <div class="metric-value">${(data.loadavg||[]).join(', ')||'—'}</div>
+          </div>
+          <div class="metric-card metric-memory">
+            <div class="metric-label"><i class="fas fa-memory text-success me-2"></i> Память</div>
+            <div class="metric-value ${getStatusColor(mem.percent)}">${fmtPct(mem.percent)} <small class="text-muted">(${fmtBytes(mem.used||0)} / ${fmtBytes(mem.total||0)})</small></div>
+          </div>
+          <div class="metric-card metric-network">
+            <div class="metric-label"><i class="fas fa-exchange-alt text-warning me-2"></i> Сеть</div>
+            <div class="metric-value">↑${fmtBytes(networkSpeed.upSpeed)}/с ↓${fmtBytes(networkSpeed.downSpeed)}/с</div>
+          </div>
+          <div class="metric-card metric-disk">
+            <div class="metric-label"><i class="fas fa-hdd text-warning me-2"></i> Диск</div>
+            <div class="metric-value ${getStatusColor(disk.percent)}">${fmtPct(disk.percent)}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Рендеринг удаленных метрик
+  function renderRemote(el, data){
+    if(!data || !data.ok){ 
+      el.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>'+(data && data.error ? data.error : 'Ошибка')+'</div>'; 
+      return; 
+    }
+    
+    // Обрабатываем данные удаленного сервера
+    const cpu = { percent: data.cpu_percent || 0, count_logical: data.cpu_count || '—' };
+    const mem = { 
+      percent: data.memory_percent || 0, 
+      used_mb: data.memory_used_mb || 0,
+      total_mb: data.memory_total_mb || 0
+    };
+    const disk = { percent: data.disk_percent || 0, mountpoint: data.disk_mountpoint || '/' };
+    const net = { 
+      bytes_sent: data.network_sent || 0, 
+      bytes_recv: data.network_recv || 0,
+      packets_sent: data.network_packets_sent || 0,
+      packets_recv: data.network_packets_recv || 0
+    };
+    
+    // Вычисляем скорость сети
+    const networkSpeed = calculateNetworkSpeed(net, 'remote_details');
+    
+    // Сохраняем вычисленную скорость для карточек
+    window.lastCalculatedNetworkSpeed = {
+      sourceId: 'remote_details',
+      speed: networkSpeed,
+      timestamp: Date.now()
+    };
+    
+    // Отладочная информация для удаленных данных
+    console.log('Удаленные сетевые данные (детали):', {
+      source: 'remote_details',
+      bytes_sent: net.bytes_sent,
+      bytes_recv: net.bytes_recv,
+      packets_sent: net.packets_sent,
+      packets_recv: net.packets_recv,
+      speed: networkSpeed
+    });
+    
+    const disks = `
+      <div class="disk-item d-flex justify-content-between align-items-center py-1">
+        <span class="text-muted small">${disk.mountpoint}</span>
+        <div class="d-flex align-items-center gap-2">
+          <div class="progress" style="width: 100%; height: 6px;">
+            <div class="progress-bar ${getStatusColor(disk.percent, { warning: 80, critical: 95 }).replace('text-', 'bg-')}" 
+                 style="width: ${disk.percent || 0}%"></div>
+          </div>
+          <span class="small ${getStatusColor(disk.percent)}">${fmtPct(disk.percent)}</span>
+        </div>
+      </div>
+    `;
+
+  el.innerHTML = `
+      <div class="monitor-info" style="position: relative;">
+        <div class="metrics-grid">
+          <div class="metric-card metric-system">
+            <div class="metric-label"><i class="fas fa-terminal text-warning me-2"></i> Система</div>
+            <div class="metric-value ellipsis" title="${data.uname||''}">${data.uname||'—'}</div>
+          </div>
+          <div class="metric-card metric-uptime">
+            <div class="metric-label"><i class="fas fa-clock text-info me-2"></i> Время работы</div>
+            <div class="metric-value">${secsToDHMS(data.uptime_sec)}</div>
+          </div>
+          <div class="metric-card metric-cpu">
+            <div class="metric-label"><i class="fas fa-microchip text-primary me-2"></i> Процессор</div>
+            <div class="metric-value ${getStatusColor(cpu.percent)}">${fmtPct(cpu.percent)} <small class="text-muted">(${cpu.count_logical} ядер)</small></div>
+          </div>
+          <div class="metric-card metric-load">
+            <div class="metric-label"><i class="fas fa-chart-line text-primary me-2"></i> Нагрузка</div>
+            <div class="metric-value">${(data.loadavg||[]).join(', ')||'—'}</div>
+          </div>
+          <div class="metric-card metric-memory">
+            <div class="metric-label"><i class="fas fa-memory text-success me-2"></i> Память</div>
+            <div class="metric-value ${getStatusColor(mem.percent)}">${fmtPct(mem.percent)} <small class="text-muted">(${mem.used_mb||'—'} / ${mem.total_mb||'—'} МБ)</small></div>
+          </div>
+          <div class="metric-card metric-network">
+            <div class="metric-label"><i class="fas fa-exchange-alt text-warning me-2"></i> Сеть</div>
+            <div class="metric-value">↑${fmtBytes(networkSpeed.upSpeed)}/с ↓${fmtBytes(networkSpeed.downSpeed)}/с</div>
+          </div>
+          <div class="metric-card metric-disk">
+            <div class="metric-label"><i class="fas fa-hdd text-warning me-2"></i> Диск</div>
+            <div class="metric-value ${getStatusColor(disk.percent)}">${fmtPct(disk.percent)}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Создание основного графика
+  function createMainChart() {
+    const ctx = document.getElementById('main-chart');
+    if (!ctx) return null;
+
+    // Theme colors from CSS variables
+    const css = getComputedStyle(document.documentElement);
+    const primary = (css.getPropertyValue('--primary-color') || '#ae3ec9').trim();
+    const primaryRgb = (css.getPropertyValue('--primary-color-rgb') || '174, 62, 201').trim();
+    const success = (css.getPropertyValue('--success') || '#22c55e').trim();
+    const warning = (css.getPropertyValue('--warning') || '#f59e0b').trim();
+
+    function hexToRgb(hex){
+      const m = hex.replace('#','');
+      const n = m.length === 3 ? m.split('').map(x => x+x).join('') : m;
+      const int = parseInt(n, 16);
+      return [(int>>16)&255, (int>>8)&255, int&255].join(', ');
+    }
+
+    const successRgb = hexToRgb(success);
+    const warningRgb = hexToRgb(warning);
+
+    const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, `rgba(${primaryRgb}, 0.1)`);
+    gradient.addColorStop(1, `rgba(${primaryRgb}, 0.01)`);
+
+    mainChart = new Chart(ctx, {
+      type: 'line',
+      data: { 
+        labels: [], 
+        datasets: [
+          { 
+            label: 'Процессор %', 
+            data: [], 
+            borderColor: primary, 
+            backgroundColor: `rgba(${primaryRgb}, 0.1)`,
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 0,
+            pointHoverRadius: 6
+          },
+          { 
+            label: 'Память %', 
+            data: [], 
+            borderColor: success, 
+            backgroundColor: `rgba(${successRgb}, 0.1)`,
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 0,
+            pointHoverRadius: 6
+          },
+          { 
+            label: 'Диск %', 
+            data: [], 
+            borderColor: warning, 
+            backgroundColor: `rgba(${warningRgb}, 0.1)`,
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 0,
+            pointHoverRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: { 
+          legend: { 
+            position: 'top',
+            labels: {
+              usePointStyle: true,
+              padding: 20
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            borderColor: 'rgba(255, 255, 255, 0.1)',
+            borderWidth: 1,
+            cornerRadius: 8
+          }
+        },
+        scales: { 
+          x: {
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)'
+            },
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)'
+            }
+          },
+          y: { 
+            suggestedMin: 0, 
+            suggestedMax: 100, 
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)'
+            },
+            ticks: { 
+              color: 'rgba(255, 255, 255, 0.7)',
+              callback: (v) => v + '%' 
+            } 
+          } 
+        },
+        animation: {
+          duration: 1000,
+          easing: 'easeInOutQuart'
+        }
+      }
+    });
+    return mainChart;
+  }
+
+  // Создание мини-графика
+  function createLocalMiniChart() {
+    const ctx = document.getElementById('local-mini-chart');
+    if (!ctx) return null;
+
+    const css = getComputedStyle(document.documentElement);
+    const primary = (css.getPropertyValue('--primary-color') || '#ae3ec9').trim();
+    const success = (css.getPropertyValue('--success') || '#22c55e').trim();
+    const warning = (css.getPropertyValue('--warning') || '#f59e0b').trim();
+
+    localMiniChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Процессор', 'Память', 'Диск'],
+        datasets: [{
+          data: [0, 0, 0],
+          backgroundColor: [
+            primary,
+            success,
+            warning
+          ],
+          borderColor: [
+            primary,
+            success,
+            warning
+          ],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              padding: 10
+            }
+          }
+        },
+        cutout: '60%'
+      }
+    });
+    return localMiniChart;
+  }
+
+  // Обновление графиков
+  async function refreshCharts() {
+    const url = `{{ url_for('monitor_series_json', scope='local', name='panel') }}?hours=${currentPeriod}`;
+    const res = await fetchJSON(url);
+    
+    if (!res || !res.ok) {
+      return;
+    }
+
+    const items = res.items || [];
+    
+    if (items.length === 0) {
+      // Показываем сообщение об отсутствии данных
+      if (mainChart) {
+        mainChart.data.labels = ['Нет данных за ' + currentPeriod + 'ч'];
+        mainChart.data.datasets[0].data = [0];
+        mainChart.data.datasets[1].data = [0];
+        mainChart.data.datasets[2].data = [0];
+        mainChart.update('none');
+      }
+      
+      // Показываем уведомление пользователю
+      const chartContainer = document.querySelector('.chart-container');
+      if (chartContainer) {
+        let noDataMsg = chartContainer.querySelector('.no-data-message');
+        if (!noDataMsg) {
+          noDataMsg = document.createElement('div');
+          noDataMsg.className = 'no-data-message alert alert-info text-center';
+          noDataMsg.innerHTML = `
+            <i class="fas fa-info-circle me-2"></i>
+            Нет данных о производительности за последние ${currentPeriod} часов.
+            <br><small class="text-muted">Данные собираются каждые 5 минут. Попробуйте выбрать больший период.</small>
+          `;
+          chartContainer.appendChild(noDataMsg);
+        }
+      }
+      return;
+    }
+    
+    // Скрываем сообщение об отсутствии данных, если данные есть
+    const noDataMsg = document.querySelector('.no-data-message');
+    if (noDataMsg) {
+      noDataMsg.remove();
+    }
+    
+    const labels = items.map(i => {
+      const date = new Date(i.created_at);
+      return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    });
+    
+    const cpu = items.map(i => i.cpu_percent != null ? Number(i.cpu_percent) : null);
+    const mem = items.map(i => i.mem_percent != null ? Number(i.mem_percent) : null);
+    const disk = items.map(i => i.disk_percent != null ? Number(i.disk_percent) : null);
+
+    // Обновление основного графика
+    if (mainChart) {
+      mainChart.data.labels = labels;
+      mainChart.data.datasets[0].data = cpu;
+      mainChart.data.datasets[1].data = mem;
+      mainChart.data.datasets[2].data = disk;
+      mainChart.update('none');
+    }
+
+    // Обновление мини-графика
+    if (localMiniChart && items.length > 0) {
+      const lastItem = items[items.length - 1];
+      localMiniChart.data.datasets[0].data = [
+        lastItem.cpu_percent || 0,
+        lastItem.mem_percent || 0,
+        lastItem.disk_percent || 0
+      ];
+      localMiniChart.update('none');
+    }
+  }
+
+  // Обновление локальных метрик
+  async function refreshLocal() {
+    const el = document.getElementById('local-metrics');
+    const data = await fetchJSON("{{ url_for('monitor_local_json') }}");
+    renderLocal(el, data);
+    updateStatsCards(data);
+  }
+
+  // Обновление локальной панели с данными текущего сервера
+  async function refreshLocalPanel() {
+    const el = document.getElementById('local-metrics');
+    
+    // Всегда показываем данные первого хоста из списка
+    try {
+      const hostsList = JSON.parse('{{ hosts|tojson|safe }}');
+      if (hostsList && hostsList.length > 0) {
+        const currentHost = hostsList[0];
+        const data = await fetchJSON(`{{ url_for('monitor_host_json', host_name='__HOST__') }}`.replace('__HOST__', encodeURIComponent(currentHost.host_name)));
+        
+        // Отладочная информация (отключено для стабильности)
+        // console.log('Данные удаленного сервера:', data);
+        
+        // Обновляем заголовок локальной панели
+        const headerEl = document.querySelector('#local-panel-header');
+        if (headerEl) {
+          headerEl.innerHTML = `
+            <i class="fas fa-server text-success me-2"></i>
+            Текущий сервер: ${currentHost.host_name}
+          `;
+        }
+        
+        // Используем renderRemote для данных удаленного сервера
+        renderRemote(el, data);
+        updateStatsCards(data);
+        notifyServerStatus('Сервер', currentHost.host_name, data);
+        return;
+      }
+    } catch (e) {
+      console.warn('Ошибка парсинга хостов:', e);
+    }
+    
+    // Если нет хостов, показываем локальные данные
+    const data = await fetchJSON("{{ url_for('monitor_local_json') }}");
+    // console.log('Локальные данные:', data);
+    
+    const headerEl = document.querySelector('#local-panel-header');
+    if (headerEl) {
+      headerEl.innerHTML = `
+        <i class="fas fa-desktop text-info me-2"></i>
+        Локальная панель
+      `;
+    }
+    renderLocal(el, data);
+    updateStatsCards(data);
+    notifyServerStatus('Панель', 'Локальная', data);
+  }
+
+  // Привязка кнопок
+  async function bindButtons() {
+    // Кнопки обновления хостов
+    document.querySelectorAll('button[data-host]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const host = btn.getAttribute('data-host');
+        const targetSel = btn.getAttribute('data-target');
+        const el = document.querySelector(targetSel);
+        const statusEl = document.querySelector(`#host-status-${Array.from(document.querySelectorAll('button[data-host]')).indexOf(btn) + 1}`);
+        
+        if (el) {
+          el.innerHTML = '<div class="loading-spinner"></div>';
+        }
+        if (statusEl) {
+          statusEl.className = 'status-indicator bg-warning';
+        }
+
+        const data = await fetchJSON(`{{ url_for('monitor_host_json', host_name='__HOST__') }}`.replace('__HOST__', encodeURIComponent(host)));
+        
+        if (el) renderRemote(el, data);
+        notifyServerStatus('Сервер', host, data);
+        if (statusEl) {
+          statusEl.className = `status-indicator ${data.ok ? getStatusIndicator(data.cpu?.percent || 0) : 'bg-danger'}`;
+        }
+      });
+    });
+
+    // Кнопки обновления SSH целей
+    document.querySelectorAll('button[data-target-name]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const name = btn.getAttribute('data-target-name');
+        const targetSel = btn.getAttribute('data-target');
+        const el = document.querySelector(targetSel);
+        const statusEl = document.querySelector(`#target-status-${Array.from(document.querySelectorAll('button[data-target-name]')).indexOf(btn) + 1}`);
+        
+        if (el) {
+          el.innerHTML = '<div class="loading-spinner"></div>';
+        }
+        if (statusEl) {
+          statusEl.className = 'status-indicator bg-warning';
+        }
+
+        const data = await fetchJSON(`{{ url_for('monitor_target_json', target_name='__T__') }}`.replace('__T__', encodeURIComponent(name)));
+        
+        if (el) renderRemote(el, data);
+        notifyServerStatus('SSH', name, data);
+        if (statusEl) {
+          statusEl.className = `status-indicator ${data.ok ? getStatusIndicator(data.cpu?.percent || 0) : 'bg-danger'}`;
+        }
+      });
+    });
+
+    // Кнопка обновления всех
+    document.getElementById('refresh-all')?.addEventListener('click', async () => {
+      await refreshLocalPanel();
+      await refreshCharts();
+      await refreshAllHosts();
+    });
+
+
+    // Автоматическое обновление (всегда включено)
+    autoRefreshInterval = setInterval(async () => {
+      await refreshLocalPanel();
+      await refreshCharts();
+    }, 5000); // Обновляем каждые 5 секунд
+
+    // Переключатели периода графика
+    document.querySelectorAll('input[name="chart-period"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        currentPeriod = parseInt(radio.value);
+        refreshCharts();
+      });
+    });
+
+  // Сделаем кликабельными сами лейблы 1ч / 6ч / 24ч (на случай, если браузер не прокидывает клик на input)
+  document.querySelectorAll('.period-btn').forEach(label => {
+    label.addEventListener('click', (e) => {
+      const forId = label.getAttribute('for');
+      if (!forId) return;
+      const input = document.getElementById(forId);
+      if (input && !input.checked) {
+        input.checked = true;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+  }
+
+  // Инициализация
+  async function init() {
+    createMainChart();
+    createLocalMiniChart();
+    await refreshLocalPanel();
+    await refreshCharts();
+    bindButtons();
+    
+    // Автоматически обновляем все хосты при загрузке страницы
+    setTimeout(async () => {
+      console.log('Автоматическое обновление всех хостов...');
+      await refreshAllHosts();
+    }, 1000); // Небольшая задержка для полной загрузки страницы
+  }
+
+  // Функция для обновления всех хостов
+  async function refreshAllHosts() {
+    const hostButtons = document.querySelectorAll('button[data-host]');
+    const sshButtons = document.querySelectorAll('button[data-target-name]');
+    
+    console.log(`Найдено ${hostButtons.length} хостов и ${sshButtons.length} SSH целей для обновления`);
+    
+    // Обновляем все хосты параллельно
+    const hostPromises = Array.from(hostButtons).map(async (btn) => {
+      try {
+        btn.click();
+        await new Promise(resolve => setTimeout(resolve, 500)); // Небольшая задержка между запросами
+      } catch (error) {
+        console.error('Ошибка обновления хоста:', error);
+      }
+    });
+    
+    // Обновляем все SSH цели параллельно
+    const sshPromises = Array.from(sshButtons).map(async (btn) => {
+      try {
+        btn.click();
+        await new Promise(resolve => setTimeout(resolve, 500)); // Небольшая задержка между запросами
+      } catch (error) {
+        console.error('Ошибка обновления SSH цели:', error);
+      }
+    });
+    
+    // Ждем завершения всех обновлений
+    await Promise.all([...hostPromises, ...sshPromises]);
+    console.log('Все хосты и SSH цели обновлены');
+  }
+
+  // Запуск
+  init();
+})();
+</script>
+
+<style>
+/* Glass-morphism theme for monitor page */
+.monitor-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.monitor-header {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  margin-bottom: var(--space-xl);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.monitor-title {
+  color: var(--text-primary);
+  font-size: 2rem;
+  font-weight: var(--font-bold);
+  margin: 0 0 var(--space-sm) 0;
+  display: flex;
+  align-items: center;
+}
+
+.monitor-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin: 0;
+}
+
+.monitor-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.monitor-main {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.chart-header {
+  background: linear-gradient(135deg, rgba(var(--primary-color-rgb), 0.10) 0%, rgba(var(--primary-color-rgb), 0.05) 100%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: var(--space-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chart-title {
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: var(--font-bold);
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.chart-body {
+  padding: var(--space-lg);
+}
+
+.monitor-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.server-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.server-card-header {
+  background: linear-gradient(135deg, rgba(var(--primary-color-rgb), 0.10) 0%, rgba(var(--primary-color-rgb), 0.05) 100%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: var(--space-lg);
+}
+
+.server-title {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: var(--font-bold);
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.server-card-body {
+  padding: var(--space-lg);
+}
+
+/* Align layout inside "Current server" card */
+.server-card-body {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Remove extra top margin on the mini chart container inside the card */
+.server-card-body .mt-3 {
+  margin-top: 0;
+}
+
+/* Make the donut chart nicely sized and centered */
+.server-card-body #local-mini-chart {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 992px) {
+  .server-card-body {
+    grid-template-columns: 1fr;
+  }
+  .server-card-body #local-mini-chart {
+    max-width: 180px;
+  }
+}
+
+.servers-section {
+  margin-top: var(--space-xl);
+}
+
+.servers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+}
+
+.hosts-card, .ssh-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.hosts-header, .ssh-header {
+  background: linear-gradient(135deg, rgba(var(--primary-color-rgb), 0.10) 0%, rgba(var(--primary-color-rgb), 0.05) 100%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: var(--space-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hosts-title, .ssh-title {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: var(--font-bold);
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.hosts-badge, .ssh-badge {
+  background: var(--primary-color);
+  color: white;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: var(--font-bold);
+}
+
+.hosts-body, .ssh-body {
+  padding: var(--space-lg);
+}
+
+.servers-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.server-item {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden; /* не даём внутренним индикаторам вылезать за карточку */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.server-item:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.server-header {
+  display: flex;
+  flex-direction: column; /* название сверху */
+  align-items: stretch;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+.server-info {
+  flex: 1;
+}
+
+.server-name {
+  color: var(--text-primary);
+  font-weight: var(--font-medium);
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+}
+
+.server-url {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.server-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  align-self: flex-end; /* статус под заголовком справа */
+}
+
+/* Disable any spinner/pulse on small status dot and refresh icon */
+.server-status .status-indicator { animation: none; }
+.server-status .btn svg { animation: none; }
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.status-indicator.bg-success { background: var(--success); }
+.status-indicator.bg-warning { background: var(--warning); }
+.status-indicator.bg-danger { background: var(--danger); }
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-xl);
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Simple loading text */
+.spinner-text { 
+  color: var(--text-secondary); 
+  font-size: 0.85rem;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.stat-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    backdrop-filter: blur(20px);
+    transition: all var(--transition-fast);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.stat-icon.cpu {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.stat-icon.memory {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.stat-icon.disk {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.stat-icon.network {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.stat-trend {
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+}
+
+.stat-trend.positive { background: color-mix(in oklab, var(--success) 20%, transparent); color: var(--success); }
+.stat-trend.negative { background: color-mix(in oklab, var(--danger) 20%, transparent); color: var(--danger); }
+.stat-trend.neutral { background: color-mix(in oklab, var(--text-muted) 15%, transparent); color: var(--text-muted); }
+
+.stat-content {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+}
+
+/* Charts Section */
+.charts-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-xl);
+    margin-bottom: var(--space-xl);
+}
+
+.chart-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    backdrop-filter: blur(20px);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+}
+
+.chart-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+}
+
+.chart-controls {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.period-selector {
+    display: flex;
+    gap: var(--space-xs);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs);
+}
+
+.period-input {
+  display: none;
+}
+
+.period-btn {
+  padding: var(--space-xs) var(--space-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.period-input:checked + .period-btn {
+  background: var(--primary-color);
+  color: white;
+}
+
+.period-btn:hover {
+  background: rgba(var(--primary-color-rgb), 0.1);
+  color: var(--primary-color);
+}
+
+/* Hosts Section */
+.hosts-section {
+    margin-bottom: var(--space-xl);
+}
+
+.hosts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-lg);
+}
+
+.host-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    backdrop-filter: blur(20px);
+    transition: all var(--transition-fast);
+}
+
+.host-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.host-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.host-name {
+    font-size: 1.1rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.host-status {
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.host-status.online { background: color-mix(in oklab, var(--success) 15%, transparent); color: var(--success); border: 1px solid color-mix(in oklab, var(--success) 30%, transparent); }
+.host-status.offline { background: color-mix(in oklab, var(--danger) 15%, transparent); color: var(--danger); border: 1px solid color-mix(in oklab, var(--danger) 30%, transparent); }
+
+.host-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+
+.host-stat {
+    text-align: center;
+}
+
+.host-stat-value {
+    font-size: 1.2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.host-stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+}
+
+.host-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.host-btn {
+    flex: 1;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.host-btn:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Speed Test Section */
+.speedtest-section {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    backdrop-filter: blur(20px);
+    margin-bottom: var(--space-xl);
+}
+
+.speedtest-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+}
+
+.speedtest-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+}
+
+.speedtest-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.speedtest-btn:hover {
+    background: var(--primary-light);
+    transform: translateY(-1px);
+}
+
+.speedtest-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-lg);
+}
+
+.speedtest-result {
+    text-align: center;
+    padding: var(--space-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+}
+
+.speedtest-value {
+    font-size: 1.5rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.speedtest-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+}
+
+/* Loading States */
+.loading-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.loading-spinner svg {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-section {
+        grid-template-columns: 1fr;
+    }
+    
+    .hosts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .host-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .speedtest-results {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-controls {
+        flex-direction: column;
+    }
+    
+    .period-selector {
+        justify-content: center;
+    }
+}
+
+/* Button styles for monitor page */
+.btn {
+  border-radius: var(--radius-md);
+  font-weight: var(--font-medium);
+  transition: all var(--transition-fast);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-outline-primary {
+  background: transparent;
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.btn-outline-warning { background: transparent; border-color: var(--warning); color: var(--warning); }
+.btn-outline-warning:hover { background: var(--warning); color: white; transform: translateY(-1px); }
+
+.btn-sm {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8rem;
+}
+</style>
+
+<style>
+/* Monitor details: modern compact layout */
+.monitor-details {
+  display: block;
+}
+
+.monitor-details .monitor-info {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 768px) {
+  .monitor-details .monitor-info {
+    grid-template-columns: 1fr 1fr; /* two columns on desktop */
+  }
+}
+
+.monitor-details .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+}
+
+.monitor-details .info-item > i { opacity: 0.9; }
+.monitor-details .info-item strong { color: var(--text-primary); }
+.monitor-details .info-item small { color: var(--text-secondary); }
+
+/* Disk section styling for both monitor details and server cards */
+.disks-section {
+  margin-top: var(--space-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  padding: var(--space-sm);
+}
+
+.monitor-details .disks-section {
+  margin-top: var(--space-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  padding: var(--space-sm);
+}
+
+/* Disk item styling for both monitor details and server cards */
+.disk-item .progress {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.disk-item .progress-bar {
+  border-radius: 999px;
+}
+
+.monitor-details .disk-item .progress {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.monitor-details .disk-item .progress-bar {
+  border-radius: 999px;
+}
+
+/* Servers list cards tightening */
+.servers-list .server-item {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+}
+
+/* Compact metrics cards */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+}
+
+.metric-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  min-height: 56px;
+}
+
+/* Emphasize uptime, load and network ONLY in the current server card */
+.server-card-body .metric-uptime,
+.server-card-body .metric-load,
+.server-card-body .metric-network {
+  grid-column: span 2;
+  border-color: var(--border-accent);
+}
+
+.server-card-body .metric-uptime .metric-value,
+.server-card-body .metric-load .metric-value,
+.server-card-body .metric-network .metric-value {
+  font-size: 1.25rem;
+}
+
+.server-card-body .metric-network .metric-value { color: var(--primary-color); }
+
+@media (max-width: 992px) {
+  .server-card-body .metric-uptime,
+  .server-card-body .metric-load,
+  .server-card-body .metric-network { grid-column: span 1; }
+}
+
+/* In server lists (hosts/SSH) keep compact single-column cards */
+.servers-list .server-metrics .metric-uptime,
+.servers-list .server-metrics .metric-load,
+.servers-list .server-metrics .metric-network { grid-column: span 1; }
+
+.servers-list .server-metrics .metric-uptime .metric-value,
+.servers-list .server-metrics .metric-load .metric-value,
+.servers-list .server-metrics .metric-network .metric-value { font-size: 1rem; }
+
+.metric-label { color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.metric-value { color: var(--text-primary); font-weight: var(--font-medium); }
+.ellipsis { max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.servers-list .server-header {
+  padding: var(--space-sm) var(--space-md);
+}
+
+.servers-list .server-metrics {
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  margin-top: var(--space-sm);
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+  overflow: hidden;
+  max-width: none; /* занимаем всю ширину карточки */
+  justify-items: start;
+  justify-content: start;
+  align-items: start;
+  align-content: start;
+}
+
+@media (min-width: 768px) {
+  .servers-list .server-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.servers-list .server-metrics .metric-card { min-width: 0; }
+
+/* Tighter, readable metrics inside server list cards */
+.servers-list .server-metrics .metrics-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-sm);
+  justify-items: start; /* карточки метрик прижаты влево */
+  justify-content: start;
+}
+.servers-list .server-metrics .metric-card {
+  padding: var(--space-sm);
+  min-height: 48px;
+}
+.servers-list .server-metrics .metric-label { font-size: 0.8rem; }
+.servers-list .server-metrics .metric-value { font-size: 0.95rem; }
+.servers-list .server-metrics .ellipsis { max-width: 100%; }
+
+/* Disk progress bars occupy full available width and reflect usage */
+.servers-list .server-metrics .progress { width: 100% !important; height: 6px; }
+</style>
+
+{% endblock %}

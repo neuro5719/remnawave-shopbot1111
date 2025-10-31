@@ -1,0 +1,63 @@
+{% for t in tickets %}
+<tr class="ticket-row">
+  <td class="ticket-id">
+    <div class="ticket-number">
+      <span class="ticket-prefix">#</span>
+      <span class="ticket-number-value">{{ t.ticket_id }}</span>
+    </div>
+  </td>
+  <td class="user-info">
+    <div class="user-id">
+      <code>{{ t.user_id }}</code>
+    </div>
+  </td>
+  <td class="ticket-subject">
+    <div class="subject-content">
+      <span class="subject-text">{{ t.subject or 'Без темы' }}</span>
+    </div>
+  </td>
+  <td class="ticket-status">
+    {% if t.status == 'open' %}
+      <span class="status-badge open">
+        <span class="status-dot"></span>
+        Открыт
+      </span>
+    {% else %}
+      <span class="status-badge closed">
+        <span class="status-dot"></span>
+        Закрыт
+      </span>
+    {% endif %}
+  </td>
+  <td class="ticket-updated">
+    <div class="updated-info">
+      <span class="updated-date">{{ t.updated_at.split(' ')[0] if t.updated_at and ' ' in t.updated_at else t.updated_at }}</span>
+      <span class="updated-time">{{ t.updated_at.split(' ')[1] if t.updated_at and ' ' in t.updated_at else '' }}</span>
+    </div>
+  </td>
+  <td class="ticket-actions">
+    <div class="action-buttons">
+      <!-- Кнопка "Ответить" - всегда активна -->
+      <a class="btn btn-sm btn-primary" href="{{ url_for('support_ticket_page', ticket_id=t.ticket_id) }}" title="Открыть тикет">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </a>
+      <!-- Кнопка "Удалить" всегда активна -->
+      <form method="post"
+            action="{{ url_for('delete_support_ticket_route', ticket_id=t.ticket_id) }}"
+            style="display:inline-block">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn btn-sm btn-danger" title="Удалить тикет">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3,6 5,6 21,6"/>
+            <path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+            <line x1="10" y1="11" x2="10" y2="17"/>
+            <line x1="14" y1="11" x2="14" y2="17"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </td>
+</tr>
+{% endfor %}

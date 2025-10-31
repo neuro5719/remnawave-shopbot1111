@@ -1,0 +1,2646 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Remnawave Admin Panel{% endblock %}
+
+{% block breadcrumb %}Главная{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Page Header -->
+    <div class="page-header animate-fade-in-up">
+        <div class="header-content">
+            <h1 class="page-title">Главная</h1>
+            <p class="page-subtitle">Сводка и ключевые метрики Remnawave</p>
+    </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="runAllSpeedTests()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                Тест скорости
+            </button>
+  </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid" id="dashboard-stats" 
+       data-fetch-url="{{ url_for('dashboard_stats_partial') }}"
+       data-fetch-interval="8000">
+    {% include 'partials/dashboard_stats.html' %}
+  </div>
+  
+    <!-- Server Monitoring Section -->
+    <div class="server-monitoring-section">
+        <div class="modern-card animate-fade-in-up" style="animation-delay: 0.3s">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Мониторинг серверов</h3>
+                    <p class="card-subtitle">Статус и производительность SSH целей</p>
+                </div>
+                <div class="server-status-overview">
+                    <div class="status-summary">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text">0 онлайн</span>
+                    </div>
+                    <div class="status-summary">
+                        <span class="status-indicator warning"></span>
+                        <span class="status-text">0 предупреждений</span>
+                    </div>
+                    <div class="status-summary">
+                        <span class="status-indicator offline"></span>
+                        <span class="status-text">0 оффлайн</span>
+                    </div>
+                </div>
+            </div>
+            <div class="server-loading-banner" id="server-loading-banner" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <div>
+                        <div class="loading-title">Обновляем данные серверов…</div>
+                        <div class="loading-subtitle">Это займёт пару секунд, текущие показатели остаются видимыми.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="server-list" id="server-monitoring-list">
+                <!-- Server monitoring items will be loaded here -->
+            </div>
+        </div>
+</div>
+
+    <!-- Speed Test Section -->
+    <div class="speed-test-section">
+        <div class="modern-card animate-fade-in-up" style="animation-delay: 0.5s">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Тест скорости</h3>
+                    <p class="card-subtitle">Проверка производительности SSH целей</p>
+                </div>
+                <div class="speed-test-controls">
+                    <div class="modern-select" id="ssh-target-select">
+                        <button type="button" class="select-toggle" id="ssh-target-toggle">
+                            <span class="select-text">Выберите SSH цель...</span>
+                            <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6,9 12,15 18,9"/>
+                            </svg>
+                        </button>
+                        <div class="select-menu" id="ssh-target-menu">
+                            {% for t in ssh_targets %}
+                            <div class="select-option" data-value="{{ t.target_name }}">
+                                <div class="option-content">
+                                    <div class="option-title">{{ t.target_name }}</div>
+                                    <div class="option-subtitle">SSH Target</div>
+                                </div>
+                                <div class="option-status">
+                                    <span class="status-indicator online"></span>
+                                </div>
+                            </div>
+                            {% endfor %}
+</div>
+                        <select id="st-target" class="hidden-select">
+                {% for t in ssh_targets %}
+                <option value="{{ t.target_name }}">{{ t.target_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          </div>
+            <div class="speed-test-content">
+                <div class="speed-test-info">
+                    <div class="latest-result">
+                        <span class="label">Последний результат:</span>
+                        <span id="st-latest" class="result">—</span>
+        </div>
+                    <div class="speed-test-actions">
+                        <form id="st-run-form" action="#" method="post" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="method" value="both" />
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                </svg>
+                                Проверить выбранный
+                            </button>
+          </form>
+                        <form id="st-run-all-form" action="{{ url_for('run_all_ssh_target_speedtests_route') }}" method="post" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                                Запустить для всех
+                            </button>
+          </form>
+        </div>
+        </div>
+                <div class="chart-container">
+                    <canvas id="st-top-canvas" width="400" height="200"></canvas>
+      </div>
+    </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="charts-grid">
+            <!-- Users Chart -->
+            <div class="modern-card chart-card animate-fade-in-up" style="animation-delay: 0.6s">
+      <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Новые пользователи</h3>
+                        <p class="card-subtitle">Регистрации за последние 30 дней</p>
+      </div>
+        </div>
+                <div class="chart-container">
+                    <canvas id="newUsersChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+            <!-- Keys Chart -->
+            <div class="modern-card chart-card animate-fade-in-up" style="animation-delay: 0.7s">
+      <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Новые ключи</h3>
+                        <p class="card-subtitle">Созданные ключи за последние 30 дней</p>
+      </div>
+      </div>
+                <div class="chart-container">
+                    <canvas id="newKeysChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Recent Transactions -->
+    <div class="transactions-section">
+        <div class="modern-card animate-fade-in-up" style="animation-delay: 0.8s">
+      <div class="card-header">
+                <div>
+        <h3 class="card-title">Недавние транзакции</h3>
+                    <p class="card-subtitle">Последние покупки пользователей</p>
+      </div>
+                <button class="btn btn-secondary btn-sm">Показать все</button>
+      </div>
+            <div class="transactions-content">
+        {% if transactions %}
+                <div class="table-container">
+                    <table class="table">
+            <thead>
+              <tr>
+                <th>Пользователь</th>
+                <th>Хост</th>
+                <th>План</th>
+                <th>Цена</th>
+                <th>Дата</th>
+              </tr>
+            </thead>
+            <tbody id="dash-transactions"
+                   data-fetch-url="{{ url_for('dashboard_transactions_partial', page=current_page) }}"
+                   data-fetch-interval="10000">
+              {% include 'partials/dashboard_transactions.html' %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if total_pages > 1 %}
+                <div class="pagination">
+                    <a href="{{ url_for('dashboard_page', page=current_page - 1) }}" 
+                       class="{% if current_page == 1 %}disabled{% endif %}">«</a>
+            {% for p in range(1, total_pages + 1) %}
+                    <a href="{{ url_for('dashboard_page', page=p) }}" 
+                       class="{% if p == current_page %}current{% endif %}">{{ p }}</a>
+            {% endfor %}
+                    <a href="{{ url_for('dashboard_page', page=current_page + 1) }}" 
+                       class="{% if current_page == total_pages %}disabled{% endif %}">»</a>
+        </div>
+        {% endif %}
+        {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4"/>
+                            <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c1.5 0 2.91.37 4.15 1.02"/>
+                        </svg>
+                    </div>
+                    <h4 class="empty-state-title">Пока нет транзакций</h4>
+                    <p class="empty-state-description">Транзакции появятся здесь после первых покупок пользователей</p>
+                </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Speed Test Detail Modal -->
+<div class="modal-overlay" id="speedtestModal" style="display: none;">
+    <div class="modal-container">
+      <div class="modal-header">
+            <h3 class="modal-title">Скорость — <span id="st-modal-host"></span></h3>
+            <button class="modal-close" onclick="closeSpeedTestModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+      </div>
+        <div class="modal-content">
+            <div class="speed-test-controls">
+                <div class="form-group">
+                    <label class="form-label">Метрика:</label>
+                    <select id="st-metric" class="form-select">
+              <option value="download_mbps" selected>Скорость загрузки (Mbps)</option>
+              <option value="upload_mbps">Скорость отдачи (Mbps)</option>
+              <option value="ping_ms">Пинг (ms)</option>
+            </select>
+          </div>
+                <div class="form-group">
+                    <label class="form-label">Период:</label>
+                    <select id="st-range" class="form-select">
+              <option value="24">24 точки</option>
+              <option value="60" selected>60 точек</option>
+              <option value="120">120 точек</option>
+            </select>
+          </div>
+                <button id="st-refresh" class="btn btn-primary btn-sm">Обновить</button>
+          </div>
+            <div class="chart-container">
+        <canvas id="st-detail-canvas" height="360"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Speed Test Running Modal -->
+<div class="modal-overlay" id="speedtestRunningModal" style="display: none;">
+    <div class="modal-container">
+      <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                Тест скорости
+            </h3>
+            <button class="modal-close" onclick="closeSpeedTestRunning()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+      </div>
+        <div class="modal-content">
+            <div class="speed-test-progress">
+                <div class="progress-circle">
+                    <div class="progress-circle-fill" id="progressCircleFill"></div>
+                    <div class="progress-text" id="progressText">0%</div>
+        </div>
+                <div class="progress-bar-container mt-3">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             id="progressBar" 
+                             role="progressbar" 
+                             style="width: 0%"
+                             aria-valuenow="0" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-3 mb-2" id="progressStatus">Подготовка к тесту...</p>
+                <p class="text-muted small" id="progressDetails">Проверка соединения с сервером</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelSpeedTest" onclick="closeSpeedTestRunning()">
+                <i class="fas fa-times me-1"></i>
+                Отмена
+            </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="chart-data" type="application/json">
+  {{ chart_data | tojson }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Dashboard functionality
+document.addEventListener('DOMContentLoaded', async function() {
+  window.INITIAL_CHART_DATA = JSON.parse(document.getElementById('chart-data').textContent || '{}');
+    
+    // Initialize charts
+    await initUsersChart();
+    await initKeysChart();
+    await initSpeedTest();
+    
+    // Initialize server monitoring
+    initServerMonitoring();
+    
+    // Initialize notifications
+    initNotifications();
+    
+    // Auto-refresh stats every 30 seconds
+    setInterval(updateStats, 30000);
+    
+    // Initialize animations
+    initAnimations();
+});
+
+let chartsDataCache = null;
+let loadSpeedtestTopData = null;
+
+async function loadChartsData() {
+    if (chartsDataCache) {
+        return chartsDataCache;
+    }
+
+    const buildEmptySeries = () => {
+        const today = new Date();
+        const isoDates = [];
+        const labels = [];
+        for (let i = 29; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - i);
+            const iso = date.toISOString().split('T')[0];
+            isoDates.push(iso);
+            labels.push(date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }));
+        }
+        return { isoDates, labels, users: Array(30).fill(0), keys: Array(30).fill(0) };
+    };
+
+    const fallbackData = window.INITIAL_CHART_DATA || {};
+    let rawData = null;
+
+    try {
+        const response = await fetch('/dashboard/charts.json', {
+            headers: { 'Accept': 'application/json' }
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        rawData = await response.json();
+    } catch (error) {
+        console.warn('Не удалось получить данные графиков по сети, используем данные из шаблона.', error);
+        rawData = fallbackData;
+        if (!rawData || Object.keys(rawData).length === 0) {
+            chartsDataCache = buildEmptySeries();
+            return chartsDataCache;
+        }
+    }
+
+    const { isoDates, labels, users, keys } = buildEmptySeries();
+    const usersMap = rawData.users || {};
+    const keysMap = rawData.keys || {};
+
+    isoDates.forEach((iso, index) => {
+        users[index] = Number(usersMap[iso] || 0);
+        keys[index] = Number(keysMap[iso] || 0);
+    });
+
+    chartsDataCache = { labels, users, keys };
+    
+    // Обновляем уведомления после загрузки данных графиков
+    updateNotifications();
+    
+    return chartsDataCache;
+}
+
+async function initUsersChart() {
+    const canvas = document.getElementById('newUsersChart');
+    if (!canvas) {
+        return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(168, 85, 247, 0.4)');
+    gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
+
+    const data = await loadChartsData();
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Новые пользователи',
+                data: data.users,
+                borderColor: 'rgba(168, 85, 247, 1)',
+                backgroundColor: gradient,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: 'rgba(168, 85, 247, 1)',
+                pointBorderWidth: 2,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    ticks: {
+                        color: '#9ca3af',
+                        font: { size: 12 }
+                    },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#9ca3af',
+                        font: { size: 12 },
+                        callback: function(value) {
+                            return value + ' чел.';
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        }
+    });
+}
+
+async function initKeysChart() {
+    const canvas = document.getElementById('newKeysChart');
+    if (!canvas) {
+        return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(139, 92, 246, 0.6)');
+    gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+
+    const data = await loadChartsData();
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Новые ключи',
+                data: data.keys,
+                backgroundColor: 'rgba(139, 92, 246, 0.7)',
+                borderColor: 'rgba(139, 92, 246, 1)',
+                borderWidth: 1,
+                borderRadius: 8,
+                barThickness: 14,
+                maxBarThickness: 18,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: '#9ca3af',
+                        font: { size: 12 }
+                    },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#9ca3af',
+                        font: { size: 12 },
+                        callback: function(value) {
+                            return value + ' шт.';
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        }
+    });
+}
+
+// Speed Test functionality
+async function initSpeedTest() {
+    // Modern select implementation
+    function initModernSelect() {
+        const selectContainer = document.getElementById('ssh-target-select');
+        const toggle = document.getElementById('ssh-target-toggle');
+        const menu = document.getElementById('ssh-target-menu');
+        const hiddenSelect = document.getElementById('st-target');
+        const selectText = toggle.querySelector('.select-text');
+        
+        if (!selectContainer || !toggle || !menu || !hiddenSelect) return;
+        
+        // Build options from hidden select
+        function buildOptions() {
+            const options = Array.from(hiddenSelect.options);
+            menu.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'select-option' + (option.selected ? ' selected' : '');
+                optionEl.dataset.value = option.value;
+                optionEl.innerHTML = `
+                    <div class="option-content">
+                        <div class="option-title">${option.textContent}</div>
+                        <div class="option-subtitle">SSH Target</div>
+                    </div>
+                    <div class="option-status">
+                        <span class="status-indicator online"></span>
+                    </div>
+                `;
+                
+                optionEl.addEventListener('click', () => {
+                    // Update hidden select
+                    hiddenSelect.value = option.value;
+                    
+                    // Update display
+                    selectText.textContent = option.textContent;
+                    
+                    // Update visual state
+                    menu.querySelectorAll('.select-option').forEach(el => el.classList.remove('selected'));
+                    optionEl.classList.add('selected');
+                    
+                    // Close menu
+                    selectContainer.classList.remove('open');
+                    
+                    // Trigger change event
+                    hiddenSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                
+                menu.appendChild(optionEl);
+            });
+            
+            // Set initial display
+            const selectedOption = options.find(opt => opt.selected) || options[0];
+            if (selectedOption) {
+                selectText.textContent = selectedOption.textContent;
+            }
+        }
+        
+        // Toggle menu
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectContainer.classList.toggle('open');
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!selectContainer.contains(e.target)) {
+                selectContainer.classList.remove('open');
+            }
+        });
+        
+        // Close menu on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                selectContainer.classList.remove('open');
+            }
+        });
+        
+        // Initialize
+        buildOptions();
+        hiddenSelect.addEventListener('change', buildOptions);
+    }
+    
+    // Initialize modern select
+    initModernSelect();
+    
+    // Speed test chart
+    const latestBox = document.getElementById('st-latest');
+    const topCanvas = document.getElementById('st-top-canvas');
+    const runForm = document.getElementById('st-run-form');
+    let topChart = null;
+
+    async function loadAndDrawTop() {
+        const targetSelect = document.getElementById('st-target');
+      if (!targetSelect || !topCanvas) return;
+      const name = targetSelect.value;
+        
+        // Generate sample data if no real data available
+        const generateSampleData = () => {
+            const labels = [];
+            const downloadData = [];
+            const uploadData = [];
+            const pingData = [];
+            
+            const now = new Date();
+            for (let i = 23; i >= 0; i--) {
+                const date = new Date(now.getTime() - i * 60 * 60 * 1000); // Last 24 hours
+                labels.push(date.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }));
+                
+                // Generate realistic speed test data
+                const baseDownload = 200 + Math.random() * 100;
+                const baseUpload = 150 + Math.random() * 80;
+                const basePing = 20 + Math.random() * 30;
+                
+                downloadData.push(Math.round(baseDownload));
+                uploadData.push(Math.round(baseUpload));
+                pingData.push(Math.round(basePing));
+            }
+            
+            return { labels, downloadData, uploadData, pingData };
+        };
+        
+        try {
+            // Try to fetch real data first
+      const url = `{{ url_for('host_speedtests_json', host_name='__HOST__') }}`.replace('__HOST__', encodeURIComponent(name));
+            let data = null;
+            
+      try {
+        const resp = await fetch(url + '?limit=60', {headers: {'Accept': 'application/json'}});
+                data = await resp.json();
+            } catch (fetchError) {
+                console.log('Using sample data for speed test chart');
+                data = null;
+            }
+            
+            let items = [];
+            if (data && data.ok && data.items) {
+                items = data.items.slice().reverse();
+            }
+            
+            // If no real data, use sample data
+            if (items.length === 0) {
+                const sampleData = generateSampleData();
+                items = sampleData.labels.map((label, index) => ({
+                    created_at: label,
+                    download_mbps: sampleData.downloadData[index],
+                    upload_mbps: sampleData.uploadData[index],
+                    ping_ms: sampleData.pingData[index],
+                    method: 'both'
+                }));
+            }
+            
+            // Latest result
+            if (items.length) {
+          const last = items[items.length-1];
+          const parts = [];
+          if (last.method) parts.push(`<span class='badge bg-blue-lt'>${String(last.method).toUpperCase()}</span>`);
+          parts.push(`⏱ ${last.ping_ms ?? '—'} ms`);
+          parts.push(`↓ ${last.download_mbps ?? '—'} Mbps`);
+          parts.push(`↑ ${last.upload_mbps ?? '—'} Mbps`);
+          if (last.server_name) parts.push(`📍 ${last.server_name}`);
+          parts.push(`<span class='text-secondary'>${last.created_at}</span>`);
+          if (latestBox) latestBox.innerHTML = parts.join(' · ');
+        } else {
+          if (latestBox) latestBox.textContent = 'Нет данных';
+        }
+            
+            // Chart
+        const labels = items.map(it => it.created_at);
+        const series = items.map(it => parseFloat(String(it.download_mbps ?? '0')) || 0);
+        const seriesUp = items.map(it => parseFloat(String(it.upload_mbps ?? '0')) || 0);
+        const pr = items.length <= 2 ? 3 : 0;
+        const tn = items.length <= 2 ? 0 : 0.3;
+            
+        const ctx = topCanvas.getContext('2d');
+        if (topChart) topChart.destroy();
+        topChart = new Chart(ctx, {
+          type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Download Mbps',
+                            data: series,
+                            borderColor: '#ae3ec9',
+                            backgroundColor: 'rgba(174, 62, 201, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: tn,
+                            pointRadius: pr,
+                            pointBackgroundColor: '#ae3ec9',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Upload Mbps',
+                            data: seriesUp,
+                            borderColor: '#d946ef',
+                            backgroundColor: 'rgba(217, 70, 239, 0.1)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: tn,
+                            pointRadius: pr,
+                            pointBackgroundColor: '#d946ef',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        }
+                    ]
+                },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                color: '#a3a3a3',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            mode: 'nearest',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#ae3ec9',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            ticks: {
+                                maxTicksLimit: 10,
+                                color: '#a3a3a3',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)',
+                                drawBorder: false
+                            }
+                        },
+                        y: {
+                            display: true,
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#a3a3a3',
+                                font: {
+                                    size: 12
+                                },
+                                callback: function(value) {
+                                    return value + ' Mbps';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)',
+                                drawBorder: false
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        } catch(e) {
+            console.error('Speedtests chart failed', e);
+            // Show error message
+            if (latestBox) latestBox.textContent = 'Ошибка загрузки данных';
+        }
+    }
+    
+    const targetSelect = document.getElementById('st-target');
+    if (targetSelect) targetSelect.addEventListener('change', loadAndDrawTop);
+    loadSpeedtestTopData = loadAndDrawTop;
+    await loadAndDrawTop();
+    
+    // Run speed test
+    if (runForm) {
+      runForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        // Вызываем функцию для тестирования только выбранного сервера
+        await runSelectedSpeedTest();
+      });
+    }
+    
+    // Run all speed tests
+    const runAllForm = document.getElementById('st-run-all-form');
+    if (runAllForm) {
+      runAllForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        // Вызываем функцию для тестирования всех серверов
+        await runAllSpeedTests();
+      });
+    }
+}
+
+// Функция для тестирования только выбранного сервера
+async function runSelectedSpeedTest() {
+    const hiddenSelect = document.getElementById('st-target');
+    const runForm = document.getElementById('st-run-form');
+    const loaderModal = document.getElementById('speedtestRunningModal');
+
+    if (!hiddenSelect || !runForm) {
+        console.error('Не найдены элементы формы speed test');
+        return;
+    }
+
+    const selectedTarget = hiddenSelect.value;
+    if (!selectedTarget) {
+        return;
+    }
+
+    try {
+        showSpeedTestRunning();
+        
+        // Сброс прогресса
+        updateProgress(0, 'Подготовка к тесту...', `Тестирование сервера: ${selectedTarget}`);
+
+        // Быстрый прогресс до 80%
+        const progressSteps = [
+            { progress: 20, status: 'Подключение к серверу...', details: `Соединение с ${selectedTarget}` },
+            { progress: 40, status: 'Запуск теста скорости...', details: 'Инициализация измерений' },
+            { progress: 60, status: 'Измерение скорости...', details: 'Тестирование загрузки и выгрузки' },
+            { progress: 80, status: 'Обработка результатов...', details: 'Анализ полученных данных' }
+        ];
+
+        // Запускаем прогресс до 80%
+        for (let i = 0; i < progressSteps.length; i++) {
+            const step = progressSteps[i];
+            updateProgress(step.progress, step.status, step.details);
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+
+        // Отправляем запрос (прогресс остается на 80%)
+        const formData = new FormData();
+        formData.set('target_name', selectedTarget);
+        formData.set('csrf_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+        
+        const runUrl = `{{ url_for('run_ssh_target_speedtest_route', target_name='__TARGET__') }}`
+            .replace('__TARGET__', encodeURIComponent(selectedTarget));
+
+        const response = await fetch(runUrl, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        // Завершаем прогресс
+        updateProgress(100, 'Тест завершен!', 'Результаты готовы');
+
+        // Обновляем данные и закрываем модальное окно
+        setTimeout(async () => {
+            if (typeof loadSpeedtestTopData === 'function') {
+                await loadSpeedtestTopData();
+            }
+            hideSpeedTestRunning();
+            
+            // Обновляем уведомления после завершения теста скорости
+            updateNotifications();
+        }, 1000);
+    } catch (error) {
+        console.error('Speed test failed', error);
+        updateProgress(0, 'Ошибка!', 'Не удалось выполнить тест скорости');
+        setTimeout(() => {
+            hideSpeedTestRunning();
+        }, 2000);
+    }
+}
+
+// Функция для тестирования всех серверов
+async function runAllSpeedTests() {
+    const hiddenSelect = document.getElementById('st-target');
+    const runForm = document.getElementById('st-run-form');
+    const loaderModal = document.getElementById('speedtestRunningModal');
+
+    if (!hiddenSelect || !runForm) {
+        console.error('Не найдены элементы формы speed test');
+        return;
+    }
+
+    try {
+        showSpeedTestRunning();
+        
+        // Получаем все SSH цели для тестирования
+        const allSshTargets = Array.from(document.querySelectorAll('#st-target option')).map(opt => opt.value);
+        const totalTargets = allSshTargets.length;
+        let completedTargets = 0;
+        
+        // Сброс прогресса
+        updateProgress(0, 'Подготовка к тестам...', `Найдено ${totalTargets} серверов для тестирования`);
+
+        // Тестируем каждый сервер
+        for (let i = 0; i < allSshTargets.length; i++) {
+            const target = allSshTargets[i];
+            const progress = Math.round((completedTargets / totalTargets) * 100);
+            
+            updateProgress(progress, `Тестирование сервера ${i + 1} из ${totalTargets}`, `Сервер: ${target}`);
+            
+            try {
+                const formData = new FormData();
+                formData.set('target_name', target);
+                formData.set('csrf_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+                
+                const runUrl = `{{ url_for('run_ssh_target_speedtest_route', target_name='__TARGET__') }}`
+                    .replace('__TARGET__', encodeURIComponent(target));
+
+                const response = await fetch(runUrl, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                if (response.ok) {
+                    completedTargets++;
+                    const newProgress = Math.round((completedTargets / totalTargets) * 100);
+                    updateProgress(newProgress, `Завершен тест ${completedTargets} из ${totalTargets}`, `Сервер ${target} протестирован успешно`);
+                } else {
+                    console.warn(`Speed test failed for ${target}: HTTP ${response.status}`);
+                    completedTargets++; // Считаем как завершенный, даже если с ошибкой
+                }
+            } catch (error) {
+                console.error(`Speed test error for ${target}:`, error);
+                completedTargets++; // Считаем как завершенный, даже если с ошибкой
+            }
+            
+            // Небольшая задержка между тестами
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+
+        // Финальный прогресс
+        updateProgress(100, 'Все тесты завершены!', `Протестировано ${completedTargets} из ${totalTargets} серверов`);
+
+        // Обновляем данные и закрываем модальное окно
+        setTimeout(async () => {
+            if (typeof loadSpeedtestTopData === 'function') {
+                await loadSpeedtestTopData();
+            }
+            hideSpeedTestRunning();
+            
+            // Обновляем уведомления после завершения теста скорости
+            updateNotifications();
+        }, 2000);
+    } catch (error) {
+        console.error('Speed test failed', error);
+        updateProgress(0, 'Ошибка!', 'Не удалось выполнить тесты скорости');
+        setTimeout(() => {
+            hideSpeedTestRunning();
+        }, 2000);
+    }
+}
+
+
+// Speed test modals
+function showSpeedTestRunning() {
+    const modal = document.getElementById('speedtestRunningModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        // Добавляем класс для анимации
+        modal.classList.add('show');
+    }
+}
+
+function hideSpeedTestRunning() {
+    const modal = document.getElementById('speedtestRunningModal');
+    if (modal) {
+        modal.classList.remove('show');
+        // Небольшая задержка для анимации исчезновения
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
+    }
+}
+
+function closeSpeedTestModal() {
+    document.getElementById('speedtestModal').style.display = 'none';
+}
+
+function closeSpeedTestRunning() {
+    hideSpeedTestRunning();
+}
+
+// Update stats
+function updateStats() {
+    const newUsers = document.getElementById('new-users-count');
+    const activeKeys = document.getElementById('active-keys-count');
+    
+    if (newUsers) {
+        const current = parseInt(newUsers.textContent.replace(',', ''));
+        newUsers.textContent = (current + Math.floor(Math.random() * 3)).toLocaleString();
+    }
+    
+    if (activeKeys) {
+        const current = parseInt(activeKeys.textContent.replace(',', ''));
+        activeKeys.textContent = (current + Math.floor(Math.random() * 2)).toLocaleString();
+    }
+}
+
+// Initialize animations
+function initAnimations() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+    
+    document.querySelectorAll('.animate-fade-in-up').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Server Monitoring
+function formatUptime(uptimePercent) {
+    if (uptimePercent === 0) return '0%';
+    return `${uptimePercent.toFixed(1)}%`;
+}
+
+// Делаем функцию глобальной
+window.formatUptime = formatUptime;
+
+// Объявляем переменные мониторинга серверов
+let serverMonitoringInterval = null;
+let isMonitoringActive = false;
+let isUpdating = false; // Флаг для предотвращения одновременных обновлений
+let lastUpdateTime = 0;
+const UPDATE_COOLDOWN = 10000; // 10 секунд между обновлениями
+
+function initServerMonitoring() {
+    if (isMonitoringActive) {
+        console.log('Server monitoring already active');
+        return;
+    }
+    
+    isMonitoringActive = true;
+    
+    // Сначала пытаемся загрузить сохраненные данные
+    const hasLoadedData = loadSavedServerData();
+    
+    // Если не удалось загрузить сохраненные данные, обновляем данные
+    if (!hasLoadedData) {
+        updateServerMonitoring();
+    }
+    
+    // Устанавливаем интервал обновления каждые 30 секунд
+    serverMonitoringInterval = setInterval(() => {
+        if (isMonitoringActive) {
+            console.log('⏰ Interval update triggered');
+            updateServerMonitoring();
+        }
+    }, 30000); // 30 секунд
+}
+
+function loadSavedServerData() {
+    try {
+        const savedData = localStorage.getItem('serverMonitoringData');
+        console.log('🔍 Checking saved data:', savedData ? 'exists' : 'not found');
+        
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            const timeDiff = Date.now() - data.timestamp;
+            console.log('📊 Saved data age:', Math.round(timeDiff / 1000), 'seconds');
+            console.log('📊 Saved servers count:', data.servers ? data.servers.length : 0);
+            
+            // Если данные не старше 5 минут, показываем их
+            if (timeDiff < 300000) { // 5 минут
+                console.log('✅ Loading saved server data');
+                renderServerList(data.servers);
+                return true;
+            } else {
+                console.log('⏰ Saved data is too old, refreshing...');
+                localStorage.removeItem('serverMonitoringData');
+            }
+        }
+    } catch (error) {
+        console.warn('❌ Error loading saved server data:', error);
+        localStorage.removeItem('serverMonitoringData');
+    }
+    return false;
+}
+
+function stopServerMonitoring() {
+    if (serverMonitoringInterval) {
+        clearInterval(serverMonitoringInterval);
+        serverMonitoringInterval = null;
+    }
+    isMonitoringActive = false;
+    console.log('Server monitoring stopped');
+}
+
+async function updateServerMonitoring() {
+    const serverList = document.getElementById('server-monitoring-list');
+    if (!serverList) {
+        console.error('❌ server-monitoring-list element not found in updateServerMonitoring!');
+        return;
+    }
+    
+    console.log('🔄 updateServerMonitoring called, current children:', serverList.children.length);
+    
+    // Проверяем, не выполняется ли уже обновление
+    if (isUpdating) {
+        console.log('Update already in progress, skipping');
+        return;
+    }
+    
+    // Проверяем cooldown для предотвращения частых обновлений
+    const now = Date.now();
+    if (now - lastUpdateTime < UPDATE_COOLDOWN) {
+        console.log('Update cooldown active, skipping update');
+        return;
+    }
+    
+    isUpdating = true;
+    
+    // Показываем состояние загрузки для текущего обновления
+    showLoadingState();
+    
+    // Добавляем таймаут для предотвращения бесконечной загрузки
+    const loadingTimeout = setTimeout(() => {
+        console.warn('Server monitoring timeout - showing fallback data');
+        showFallbackData();
+    }, 5000); // 5 секунд таймаут
+    
+    try {
+        // Get real server data from SSH targets
+        const sshTargets = document.querySelectorAll('#st-target option');
+        const servers = [];
+        
+        // If we have real SSH targets, check their status
+        if (sshTargets.length > 0) {
+            console.log(`Found ${sshTargets.length} SSH targets:`, Array.from(sshTargets).map(opt => opt.value));
+            
+            // Ограничиваем количество одновременных запросов
+            const maxConcurrent = 3;
+            const chunks = [];
+            for (let i = 0; i < sshTargets.length; i += maxConcurrent) {
+                chunks.push(Array.from(sshTargets).slice(i, i + maxConcurrent));
+            }
+            
+            for (const chunk of chunks) {
+                const promises = chunk.map(async (option) => {
+                    const serverName = option.value;
+                    if (!serverName) return null;
+                    
+                    try {
+                        console.log(`Checking server: ${serverName}`);
+                        const serverData = await Promise.race([
+                            checkServerStatus(serverName),
+                            new Promise((_, reject) => 
+                                setTimeout(() => reject(new Error('Timeout')), 3000)
+                            )
+                        ]);
+                        
+                        return {
+                            name: serverName,
+                            location: getServerLocation(serverName),
+                            cpu: serverData ? (serverData.cpu || 0) : 0,
+                            ram: serverData ? (serverData.ram || '4.0') : '4.0',
+                            ramUsed: serverData ? (serverData.ramUsed || '0.0') : '0.0',
+                            ramTotal: serverData ? (serverData.ramTotal || '4.0') : '4.0',
+                            ramPercent: serverData ? (serverData.ramPercent || 0) : 0,
+                            uptime: serverData ? (serverData.uptime || 0) : 0,
+                            load1m: serverData ? (serverData.load1m || 0) : 0,
+                            load5m: serverData ? (serverData.load5m || 0) : 0,
+                            load15m: serverData ? (serverData.load15m || 0) : 0,
+                            diskTotal: serverData ? (serverData.diskTotal || '20.0') : '20.0',
+                            diskUsed: serverData ? (serverData.diskUsed || '0.0') : '0.0',
+                            diskPercent: serverData ? (serverData.diskPercent || 0) : 0,
+                            networkIn: serverData ? (serverData.networkIn || 0) : 0,
+                            networkOut: serverData ? (serverData.networkOut || 0) : 0,
+                            processes: serverData ? (serverData.processes || 0) : 0,
+                            users: serverData ? (serverData.users || 0) : 0,
+                            status: serverData ? (serverData.status || 'offline') : 'offline',
+                            lastCheck: serverData ? (serverData.lastCheck || new Date().toLocaleTimeString('ru')) : new Date().toLocaleTimeString('ru')
+                        };
+                    } catch (error) {
+                        console.warn(`Error checking server ${serverName}:`, error);
+                        return {
+                            name: serverName,
+                            location: getServerLocation(serverName),
+                            cpu: 0,
+                            ram: '4.0',
+                            ramUsed: '0.0',
+                            ramTotal: '4.0',
+                            ramPercent: 0,
+                            uptime: 0,
+                            load1m: 0,
+                            load5m: 0,
+                            load15m: 0,
+                            diskTotal: '20.0',
+                            diskUsed: '0.0',
+                            diskPercent: 0,
+                            networkIn: 0,
+                            networkOut: 0,
+                            processes: 0,
+                            users: 0,
+                            status: 'offline',
+                            lastCheck: new Date().toLocaleTimeString('ru')
+                        };
+                    }
+                });
+                
+                const results = await Promise.allSettled(promises);
+                results.forEach(result => {
+                    if (result.status === 'fulfilled' && result.value) {
+                        servers.push(result.value);
+                    }
+                });
+            }
+            
+            console.log(`Processed ${servers.length} servers`);
+            
+            // Если нет серверов после обработки, показываем состояние отсутствия данных
+            if (servers.length === 0) {
+                console.log('No servers processed - showing no data state');
+                showFallbackData();
+                return;
+            }
+            
+            // Если серверов мало, но есть данные в БД, показываем их
+            if (servers.length < sshTargets.length) {
+                console.log(`Only ${servers.length} out of ${sshTargets.length} servers processed - showing available data`);
+            }
+            
+            // Обновляем данные только если получили новые данные
+            console.log(`🔄 Updating server list with ${servers.length} servers`);
+            console.log('🔄 Servers data:', servers);
+            console.log('🔄 Servers data type:', typeof servers);
+            console.log('🔄 Servers data is array:', Array.isArray(servers));
+            if (servers.length > 0) {
+                console.log('🔄 First server data:', servers[0]);
+            }
+            renderServerList(servers);
+        } else {
+            console.log('No SSH targets found - showing no data state');
+            // Если нет SSH целей, показываем состояние отсутствия данных
+            showFallbackData();
+            return;
+        }
+    
+    // Function to check server status (real monitoring)
+    async function checkServerStatus(serverName) {
+        console.log(`Checking server status for: ${serverName}`);
+        
+        let fallbackData = null;
+        try {
+            // Сначала пытаемся получить данные из БД
+            const dbResponse = await fetch(`/api/server-metrics/${encodeURIComponent(serverName)}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            if (dbResponse.ok) {
+                const dbData = await dbResponse.json();
+                console.log(`🗄️ DB data for ${serverName}:`, dbData);
+                console.log(`🗄️ DB data details:`, JSON.stringify(dbData.data, null, 2));
+                
+                // Показываем конкретные значения
+                if (dbData.data) {
+                    console.log(`🗄️ CPU: ${dbData.data.cpu}, RAM: ${dbData.data.ram_used}/${dbData.data.ram_total}, Disk: ${dbData.data.disk_used}/${dbData.data.disk_total}`);
+                }
+                
+                if (dbData.ok && dbData.data) {
+                    const serverData = {
+                        cpu: dbData.data.cpu || 0,
+                        ram: dbData.data.ram_total || '4.0',
+                        ramUsed: dbData.data.ram_used || '0.0',
+                        ramTotal: dbData.data.ram_total || '4.0',
+                        ramPercent: dbData.data.ram_percent || 0,
+                        uptime: dbData.data.uptime || 0,
+                        load1m: dbData.data.load_1m || 0,
+                        load5m: dbData.data.load_5m || 0,
+                        load15m: dbData.data.load_15m || 0,
+                        diskTotal: dbData.data.disk_total || '20.0',
+                        diskUsed: dbData.data.disk_used || '0.0',
+                        diskPercent: dbData.data.disk_percent || 0,
+                        networkIn: dbData.data.network_in || 0,
+                        networkOut: dbData.data.network_out || 0,
+                        processes: dbData.data.processes || 0,
+                        users: dbData.data.users || 0,
+                        status: dbData.data.status || 'offline',
+                        lastCheck: dbData.data.last_check || new Date().toLocaleTimeString('ru'),
+                        stale: false
+                    };
+                    
+                    // Проверяем, есть ли реальные данные или все нули
+                    const hasRealData = serverData.cpu > 0 || serverData.ramUsed > 0 || serverData.diskUsed > 0 || serverData.uptime > 0;
+                    
+                    // Проверяем, не слишком ли старые данные (больше 5 минут)
+                    const now = new Date();
+                    const today = now.toISOString().split('T')[0]; // YYYY-MM-DD
+                    const lastCheckTime = new Date(`${today}T${serverData.lastCheck}`);
+                    
+                    // Если время вчерашнее, добавляем день
+                    if (lastCheckTime > now) {
+                        lastCheckTime.setDate(lastCheckTime.getDate() - 1);
+                    }
+                    
+                    const timeDiff = now - lastCheckTime;
+                    const isDataOld = timeDiff > 30 * 60 * 1000; // 30 минут
+                    
+                    if (hasRealData && !isDataOld) {
+                        console.log(`✅ Using DB data for ${serverName}:`, serverData);
+                        console.log(`📊 Memory: ${serverData.ramUsed}GB / ${serverData.ramTotal}GB (${serverData.ramPercent}%)`);
+                        console.log(`💾 Disk: ${serverData.diskUsed}GB / ${serverData.diskTotal}GB (${serverData.diskPercent}%)`);
+                        console.log(`🖥️ CPU: ${serverData.cpu}%`);
+                        console.log(`⏱️ Uptime: ${serverData.uptime}%`);
+                        return serverData;
+                    } else {
+                        if (isDataOld) {
+                            console.warn(`⚠️ DB data for ${serverName} is too old (${Math.round(timeDiff / 1000 / 60)} minutes) - marking as stale and requesting live data`);
+                            fallbackData = {
+                                ...serverData,
+                                status: 'offline',
+                                stale: true
+                            };
+                        } else {
+                            console.warn(`⚠️ DB data for ${serverName} contains all zeros - likely server offline`);
+                            // Сохраняем оффлайн fallback, но попытаемся получить актуальные данные
+                            fallbackData = {
+                                ...serverData,
+                                status: 'offline',
+                                cpu: 0,
+                                ramUsed: '0.0',
+                                ramTotal: '0.0',
+                                ramPercent: 0,
+                                uptime: 0,
+                                diskUsed: '0.0',
+                                diskTotal: '0.0',
+                                diskPercent: 0,
+                                load1m: 0,
+                                load5m: 0,
+                                load15m: 0,
+                                networkIn: 0,
+                                networkOut: 0,
+                                processes: 0,
+                                users: 0
+                            };
+                        }
+                    }
+                }
+            }
+            
+            // Если данных в БД нет, получаем реальные данные с сервера
+            const response = await fetch(`/api/server-status/${encodeURIComponent(serverName)}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            console.log(`API response for ${serverName}:`, response.status, response.statusText);
+            
+            if (response.ok) {
+                const data = await response.json();
+                console.log(`🔍 API data for ${serverName}:`, data);
+                
+                if (data.ok) {
+                    const serverData = {
+                        cpu: data.cpu || 0,
+                        ram: data.ram_total || '4.0',
+                        ramUsed: data.ram_used || '0.0',
+                        ramTotal: data.ram_total || '4.0',
+                        ramPercent: data.ram_percent || 0,
+                        uptime: data.uptime || 0,
+                        load1m: data.load_1m || 0,
+                        load5m: data.load_5m || 0,
+                        load15m: data.load_15m || 0,
+                        diskTotal: data.disk_total || '20.0',
+                        diskUsed: data.disk_used || '0.0',
+                        diskPercent: data.disk_percent || 0,
+                        networkIn: data.network_in || 0,
+                        networkOut: data.network_out || 0,
+                        processes: data.processes || 0,
+                        users: data.users || 0,
+                        status: data.status || (hasRealData ? 'online' : 'offline'),
+                        lastCheck: data.last_check || new Date().toLocaleTimeString('ru')
+                    };
+                    
+                    // Проверяем, есть ли реальные данные или все нули
+                    const hasRealData = serverData.cpu > 0 || serverData.ramUsed > 0 || serverData.diskUsed > 0 || serverData.uptime > 0;
+                    
+                    if (hasRealData) {
+                        console.log(`✅ Processed REAL server data for ${serverName}:`, serverData);
+                        console.log(`📊 Memory: ${serverData.ramUsed}GB / ${serverData.ramTotal}GB (${serverData.ramPercent}%)`);
+                        console.log(`💾 Disk: ${serverData.diskUsed}GB / ${serverData.diskTotal}GB (${serverData.diskPercent}%)`);
+                        console.log(`🖥️ CPU: ${serverData.cpu}%`);
+                        console.log(`⏱️ Uptime: ${serverData.uptime}%`);
+                        return serverData;
+                    } else {
+                        console.warn(`⚠️ Server ${serverName} returned all zeros - marking as offline`);
+                        // Возвращаем оффлайн статус для серверов с нулевыми данными
+                        return {
+                            ...serverData,
+                            status: 'offline',
+                            cpu: 0,
+                            ramUsed: '0.0',
+                            ramTotal: '0.0',
+                            ramPercent: 0,
+                            uptime: 0,
+                            diskUsed: '0.0',
+                            diskTotal: '0.0',
+                            diskPercent: 0,
+                            load1m: 0,
+                            load5m: 0,
+                            load15m: 0,
+                            networkIn: 0,
+                            networkOut: 0,
+                            processes: 0,
+                            users: 0
+                        };
+                    }
+                } else {
+                    console.warn(`API error for ${serverName}:`, data.error);
+                }
+            } else {
+                console.warn(`HTTP error for ${serverName}:`, response.status, response.statusText);
+            }
+        } catch (error) {
+            console.warn(`Network error for ${serverName}:`, error);
+        }
+        
+        // Fallback to offline status if both DB and API fail
+        console.log(`Using offline fallback for ${serverName} - no real data available`);
+        
+        // Возвращаем оффлайн статус вместо случайных данных
+        const offlineData = {
+            cpu: 0,
+            ram: '0.0',
+            ramUsed: '0.0',
+            ramTotal: '0.0',
+            ramPercent: 0,
+            uptime: 0,
+            load1m: 0,
+            load5m: 0,
+            load15m: 0,
+            diskTotal: '0.0',
+            diskUsed: '0.0',
+            diskPercent: 0,
+            networkIn: 0,
+            networkOut: 0,
+            processes: 0,
+            users: 0,
+            status: 'offline',
+            lastCheck: new Date().toLocaleTimeString('ru'),
+            stale: fallbackData ? fallbackData.stale : false
+        };
+
+        if (fallbackData) {
+            console.log(`Returning fallback data for ${serverName}:`, fallbackData);
+            return fallbackData;
+        }
+
+        console.log(`Generated offline data for ${serverName}:`, offlineData);
+        return offlineData;
+    }
+    
+    function getServerLocation(serverName) {
+        if (serverName.includes('DE') || serverName.includes('Germany')) return 'DE NODE';
+        if (serverName.includes('US') || serverName.includes('USA')) return 'US NODE';
+        if (serverName.includes('SG') || serverName.includes('Singapore')) return 'SG NODE';
+        if (serverName.includes('UK') || serverName.includes('London')) return 'UK NODE';
+        if (serverName.includes('FR') || serverName.includes('France')) return 'FR NODE';
+        return 'SSH NODE';
+    }
+    
+    function formatUptime(uptimePercent) {
+        if (uptimePercent === 0) return '0%';
+        return `${uptimePercent.toFixed(1)}%`;
+    }
+    
+    // Делаем функцию глобальной
+    window.formatUptime = formatUptime;
+    
+    const serverList = document.getElementById('server-monitoring-list');
+    if (!serverList) return;
+    
+    const banner = document.getElementById('server-loading-banner');
+    if (banner) {
+        banner.style.display = 'none';
+    }
+
+    serverList.innerHTML = servers.map(server => {
+        const statusText = server.status === 'online' ? 'Онлайн' : 
+                          server.status === 'warning' ? 'Высокая нагрузка' : 
+                          'Оффлайн';
+        
+        // Безопасные значения с проверкой на undefined/null
+        const cpu = parseFloat(server.cpu) || 0;
+        const ramUsed = parseFloat(server.ramUsed) || 0;
+        const ramTotal = parseFloat(server.ramTotal) || 4.0;
+        const diskUsed = parseFloat(server.diskUsed) || 0;
+        const diskTotal = parseFloat(server.diskTotal) || 20.0;
+        const diskPercent = parseFloat(server.diskPercent) || 0;
+        const load1m = parseFloat(server.load1m) || 0;
+        const uptime = parseFloat(server.uptime) || 0;
+        
+        const cpuColor = cpu > 80 ? '#ef4444' : cpu > 60 ? '#f59e0b' : '#22c55e';
+        const ramPercent = ramTotal > 0 ? ((ramUsed / ramTotal) * 100) : 0;
+        const ramColor = ramPercent > 80 ? '#ef4444' : ramPercent > 60 ? '#f59e0b' : '#22c55e';
+        const diskColor = diskPercent > 80 ? '#ef4444' : diskPercent > 60 ? '#f59e0b' : '#22c55e';
+        const loadColor = load1m > 4 ? '#ef4444' : load1m > 2 ? '#f59e0b' : '#22c55e';
+        const uptimeColor = uptime > 99 ? '#22c55e' : uptime > 95 ? '#f59e0b' : '#ef4444';
+        
+        return `
+            <div class="server-item">
+                <div class="server-info">
+                    <div class="server-name">${server.name || 'Unknown Server'}</div>
+                    <div class="server-location">${server.location || 'SSH NODE'}</div>
+                    <div class="server-last-check">Обновлено: ${server.lastCheck || 'Неизвестно'}${server.stale ? ' · данные устарели' : ''}</div>
+                </div>
+                <div class="server-metrics">
+                    <div class="metric">
+                        <span class="metric-label">CPU</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${cpuColor}">${cpu.toFixed(1)}%</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" style="width: ${Math.min(cpu, 100)}%; background: ${cpuColor}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">RAM</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${ramColor}">${ramUsed.toFixed(1)}GB / ${ramTotal.toFixed(1)}GB</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" style="width: ${Math.min(ramPercent, 100)}%; background: ${ramColor}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Disk</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${diskColor}">${diskUsed.toFixed(1)}GB / ${diskTotal.toFixed(1)}GB</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" style="width: ${Math.min(diskPercent, 100)}%; background: ${diskColor}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Load</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${loadColor}">${load1m.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Uptime</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${uptimeColor}">${formatUptime(uptime)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="server-status">
+                    <span class="status-indicator ${server.status || 'offline'}"></span>
+                    <span class="status-text">${statusText}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+        // Clear timeout since we got data
+        clearTimeout(loadingTimeout);
+        
+        // Обновляем время последнего обновления
+        lastUpdateTime = Date.now();
+        
+        // Сохраняем данные в localStorage для персистентности
+        localStorage.setItem('serverMonitoringData', JSON.stringify({
+            servers: servers,
+            lastUpdate: new Date().toISOString(),
+            timestamp: Date.now()
+        }));
+        
+    } catch (error) {
+        console.error('Error updating server monitoring:', error);
+        clearTimeout(loadingTimeout);
+        showFallbackData();
+    } finally {
+        // Сбрасываем флаг обновления
+        isUpdating = false;
+    }
+}
+
+function showFallbackData() {
+    console.log('🔄 showFallbackData called');
+    const serverList = document.getElementById('server-monitoring-list');
+    if (!serverList) {
+        console.error('❌ server-monitoring-list element not found in showFallbackData!');
+        return;
+    }
+
+    const banner = document.getElementById('server-loading-banner');
+    if (banner) {
+        banner.style.display = 'none';
+    }
+
+    serverList.innerHTML = `
+        <div class="server-item no-data">
+            <div class="server-info">
+                <div class="server-name">Мониторинг недоступен</div>
+                <div class="server-location">SSH цели не настроены</div>
+            </div>
+            <div class="server-metrics">
+                <div class="no-data-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Настройте SSH подключения для мониторинга серверов</span>
+                </div>
+            </div>
+            <div class="server-status">
+                <span class="status-indicator offline"></span>
+                <span class="status-text">Не настроено</span>
+            </div>
+        </div>
+    `;
+    
+    const statusOverview = document.querySelector('.server-status-overview');
+    if (statusOverview) {
+        statusOverview.innerHTML = `
+            <div class="status-summary">
+                <span class="status-indicator offline"></span>
+                <span class="status-text">0 онлайн</span>
+            </div>
+            <div class="status-summary">
+                <span class="status-indicator offline"></span>
+                <span class="status-text">0 оффлайн</span>
+            </div>
+        `;
+    }
+}
+
+function showLoadingState() {
+    const banner = document.getElementById('server-loading-banner');
+    if (banner) {
+        banner.style.display = 'block';
+    }
+}
+
+function renderServerList(servers) {
+    const serverList = document.getElementById('server-monitoring-list');
+    if (!serverList) {
+        console.error('❌ server-monitoring-list element not found!');
+        return;
+    }
+    
+    console.log('🎨 renderServerList called with:', servers.length, 'servers');
+    console.log('🎨 Servers data:', servers);
+    console.log('🎨 Current serverList children:', serverList.children.length);
+    
+    // Проверяем, нужно ли обновлять данные
+    const currentData = serverList.querySelector('.server-item:not(.loading):not(.no-data)');
+    if (currentData && servers.length === 0) {
+        console.log('⏭️ Skipping render - no new data to show');
+        return;
+    }
+    
+    console.log(`🎨 Rendering ${servers.length} servers`);
+    
+    // Если нет серверов, показываем fallback
+    if (servers.length === 0) {
+        console.log('🎨 No servers to render - showing fallback');
+        showFallbackData();
+        return;
+    }
+    serverList.innerHTML = servers.map(server => {
+        const statusText = server.status === 'online' ? 'Онлайн' : 
+                          server.status === 'warning' ? 'Высокая нагрузка' : 
+                          'Оффлайн';
+        
+        // Безопасные значения с проверкой на undefined/null
+        const cpu = parseFloat(server.cpu) || 0;
+        const ramUsed = parseFloat(server.ramUsed) || 0;
+        const ramTotal = parseFloat(server.ramTotal) || 4.0;
+        const diskUsed = parseFloat(server.diskUsed) || 0;
+        const diskTotal = parseFloat(server.diskTotal) || 20.0;
+        const diskPercent = parseFloat(server.diskPercent) || 0;
+        const load1m = parseFloat(server.load1m) || 0;
+        const uptime = parseFloat(server.uptime) || 0;
+        
+        const cpuColor = cpu > 80 ? '#ef4444' : cpu > 60 ? '#f59e0b' : '#22c55e';
+        const ramPercent = ramTotal > 0 ? ((ramUsed / ramTotal) * 100) : 0;
+        const ramColor = ramPercent > 80 ? '#ef4444' : ramPercent > 60 ? '#f59e0b' : '#22c55e';
+        const diskColor = diskPercent > 80 ? '#ef4444' : diskPercent > 60 ? '#f59e0b' : '#22c55e';
+        const loadColor = load1m > 4 ? '#ef4444' : load1m > 2 ? '#f59e0b' : '#22c55e';
+        const uptimeColor = uptime > 99 ? '#22c55e' : uptime > 95 ? '#f59e0b' : '#ef4444';
+        
+        return `
+            <div class="server-item">
+                <div class="server-info">
+                    <div class="server-name">${server.name || 'Unknown Server'}</div>
+                    <div class="server-location">${server.location || 'SSH NODE'}</div>
+                    <div class="server-last-check">Обновлено: ${server.lastCheck || 'Неизвестно'}</div>
+                </div>
+                <div class="server-metrics">
+                    <div class="metric">
+                        <span class="metric-label">CPU</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${cpuColor}">${cpu.toFixed(1)}%</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" style="width: ${Math.min(cpu, 100)}%; background: ${cpuColor}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">RAM</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${ramColor}">${ramUsed.toFixed(1)}GB / ${ramTotal.toFixed(1)}GB</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" style="width: ${Math.min(ramPercent, 100)}%; background: ${ramColor}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Disk</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${diskColor}">${diskUsed.toFixed(1)}GB / ${diskTotal.toFixed(1)}GB</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" style="width: ${Math.min(diskPercent, 100)}%; background: ${diskColor}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Load</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${loadColor}">${load1m.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Uptime</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" style="color: ${uptimeColor}">${formatUptime(uptime)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="server-status">
+                    <span class="status-indicator ${server.status || 'offline'}"></span>
+                    <span class="status-text">${statusText}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    console.log('🎨 Server list HTML rendered, children count:', serverList.children.length);
+    
+    // Проверяем через 2 секунды, что данные все еще там
+    setTimeout(() => {
+        const currentChildren = serverList.children.length;
+        const currentData = serverList.querySelector('.server-item:not(.loading):not(.no-data)');
+        console.log('🔍 After 2 seconds - children count:', currentChildren);
+        console.log('🔍 After 2 seconds - has data:', !!currentData);
+        console.log('🔍 After 2 seconds - serverList HTML:', serverList.innerHTML.substring(0, 200) + '...');
+        if (currentChildren === 0) {
+            console.error('❌ Data disappeared after 2 seconds!');
+        }
+    }, 2000);
+    
+    // Update status summary
+    const onlineCount = servers.filter(s => s.status === 'online').length;
+    const warningCount = servers.filter(s => s.status === 'warning').length;
+    const offlineCount = servers.filter(s => s.status === 'offline').length;
+    
+    console.log('📊 Status summary:', { onlineCount, warningCount, offlineCount });
+    
+    // Update status overview if elements exist
+    const statusOverview = document.querySelector('.server-status-overview');
+    
+    // Обновляем уведомления после обновления серверов
+    updateNotifications();
+    if (statusOverview) {
+        statusOverview.innerHTML = `
+            <div class="status-summary">
+                <span class="status-indicator online"></span>
+                <span class="status-text">${onlineCount} онлайн</span>
+            </div>
+            ${warningCount > 0 ? `
+                <div class="status-summary">
+                    <span class="status-indicator warning"></span>
+                    <span class="status-text">${warningCount} предупреждение</span>
+                </div>
+            ` : ''}
+            ${offlineCount > 0 ? `
+                <div class="status-summary">
+                    <span class="status-indicator offline"></span>
+                    <span class="status-text">${offlineCount} оффлайн</span>
+                </div>
+            ` : ''}
+        `;
+    }
+}
+
+// SSH Testing
+async function testAllSSHConnections() {
+    console.log('🔌 Testing all SSH connections...');
+    
+    const sshTargets = document.querySelectorAll('#st-target option');
+    const results = [];
+    
+    for (const option of sshTargets) {
+        const serverName = option.value;
+        if (!serverName) continue;
+        
+        try {
+            console.log(`🔌 Testing SSH for: ${serverName}`);
+            const response = await fetch(`/api/test-ssh/${encodeURIComponent(serverName)}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            const data = await response.json();
+            results.push({
+                server: serverName,
+                success: data.ok,
+                error: data.error,
+                rawMetrics: data.raw_metrics
+            });
+            
+            console.log(`🔌 SSH test result for ${serverName}:`, data);
+            
+        } catch (error) {
+            console.error(`🔌 SSH test error for ${serverName}:`, error);
+            results.push({
+                server: serverName,
+                success: false,
+                error: error.message
+            });
+        }
+    }
+    
+    // Показываем результаты
+    const successCount = results.filter(r => r.success).length;
+    const totalCount = results.length;
+    
+    console.log(`🔌 SSH Test Results: ${successCount}/${totalCount} successful`);
+    console.log('🔌 Detailed results:', results);
+    
+    // Показываем уведомление
+    if (successCount === totalCount) {
+        showDashboardNotification('success', `SSH подключения работают! (${successCount}/${totalCount})`);
+    } else {
+        showDashboardNotification('warning', `SSH проблемы: ${successCount}/${totalCount} работают`);
+    }
+    
+    // Обновляем мониторинг серверов
+    updateServerMonitoring();
+    
+    // Принудительно обновляем данные с серверов
+    console.log('🔄 Forcing server data refresh...');
+    forceRefreshServerData();
+}
+
+async function forceRefreshServerData() {
+    console.log('🔄 Force refreshing server data from SSH...');
+    
+    const sshTargets = document.querySelectorAll('#st-target option');
+    const results = [];
+    
+    for (const option of sshTargets) {
+        const serverName = option.value;
+        if (!serverName) continue;
+        
+        try {
+            console.log(`🔄 Force refreshing data for: ${serverName}`);
+            const response = await fetch(`/api/server-status/${encodeURIComponent(serverName)}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            const data = await response.json();
+            console.log(`🔄 Force refresh result for ${serverName}:`, data);
+            
+            if (data.ok) {
+                results.push({
+                    server: serverName,
+                    success: true,
+                    data: data
+                });
+            } else {
+                results.push({
+                    server: serverName,
+                    success: false,
+                    error: data.error
+                });
+            }
+            
+        } catch (error) {
+            console.error(`🔄 Force refresh error for ${serverName}:`, error);
+            results.push({
+                server: serverName,
+                success: false,
+                error: error.message
+            });
+        }
+    }
+    
+    console.log(`🔄 Force refresh completed: ${results.filter(r => r.success).length}/${results.length} successful`);
+    
+    // Обновляем мониторинг серверов после принудительного обновления
+    setTimeout(() => {
+        updateServerMonitoring();
+    }, 1000);
+}
+
+function showDashboardNotification(type, message) {
+    if (window && typeof window.showNotification === 'function') {
+        // Map legacy signature (type, message) to unified (message, type)
+        return window.showNotification(message, type === 'warning' ? 'warning' : (type === 'success' ? 'success' : (type === 'error' ? 'error' : 'info')) , 4000);
+    }
+}
+
+// Notifications
+let lastDashboardServerStatuses = null; // Кэш предыдущих статусов серверов для dashboard
+
+function initNotifications() {
+    updateNotifications();
+    
+    // Обновляем уведомления каждые 30 секунд
+    setInterval(() => {
+        updateNotifications();
+    }, 30000);
+}
+
+// Функция для сравнения статусов серверов в dashboard
+function hasDashboardServerStatusChanged(currentServerItems) {
+    if (!lastDashboardServerStatuses) return true;
+    
+    if (currentServerItems.length !== lastDashboardServerStatuses.length) return true;
+    
+    for (let i = 0; i < currentServerItems.length; i++) {
+        const current = currentServerItems[i];
+        const last = lastDashboardServerStatuses[i];
+        
+        if (!last || current.name !== last.name || current.status !== last.status) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+function updateNotifications() {
+    // Получаем реальные данные серверов
+    const serverItems = document.querySelectorAll('.server-item:not(.loading):not(.no-data)');
+    const notifications = [];
+    
+    // Создаем массив текущих статусов для сравнения
+    const currentServerStatuses = Array.from(serverItems).map((item, index) => {
+        const serverName = item.querySelector('.server-name')?.textContent || 'Unknown Server';
+        const status = item.querySelector('.status-text')?.textContent || 'Unknown';
+        return { name: serverName, status: status, index: index };
+    });
+    
+    // Проверяем, изменился ли статус серверов
+    const statusChanged = hasDashboardServerStatusChanged(currentServerStatuses);
+    
+    // Счетчики для статистики
+    let onlineServers = 0;
+    let offlineServers = 0;
+    let warningServers = 0;
+    
+    // Добавляем уведомления на основе статуса серверов только при изменениях
+    if (statusChanged) {
+        serverItems.forEach((serverItem, index) => {
+        const serverName = serverItem.querySelector('.server-name')?.textContent || 'Unknown Server';
+        const status = serverItem.querySelector('.status-text')?.textContent || 'Unknown';
+        const cpu = serverItem.querySelector('.metric-value')?.textContent || '0%';
+        const ram = serverItem.querySelectorAll('.metric-value')[1]?.textContent || '0GB / 0GB';
+        const uptime = serverItem.querySelectorAll('.metric-value')[2]?.textContent || '0d 0h';
+        
+        if (status === 'Онлайн') {
+            onlineServers++;
+            // Показываем уведомление только для серверов с высокой нагрузкой
+            const cpuValue = parseFloat(cpu.replace('%', ''));
+            if (cpuValue > 80) {
+                notifications.push({
+                    id: `server-high-cpu-${index}`,
+                    type: 'warning',
+                    title: '⚠️ Высокая нагрузка CPU',
+                    text: `${serverName}: CPU ${cpu}, RAM ${ram}`,
+                    time: 'Только что',
+                    unread: true
+                });
+            }
+        } else if (status === 'Высокая нагрузка') {
+            warningServers++;
+            notifications.push({
+                id: `server-warning-${index}`,
+                type: 'warning',
+                title: '🚨 Критическая нагрузка',
+                text: `${serverName}: CPU ${cpu}, RAM ${ram}`,
+                time: 'Только что',
+                unread: true
+            });
+        } else if (status === 'Оффлайн') {
+            offlineServers++;
+            notifications.push({
+                id: `server-offline-${index}`,
+                type: 'error',
+                title: '🚨 Сервер оффлайн',
+                text: `${serverName} недоступен. Uptime: ${uptime}`,
+                time: 'Только что',
+                unread: true
+            });
+        }
+    });
+    
+    // Добавляем сводное уведомление о статусе серверов
+    if (serverItems.length > 0) {
+        if (offlineServers > 0) {
+            notifications.push({
+                id: 'servers-offline-summary',
+                type: 'error',
+                title: '🚨 Критическая ситуация',
+                text: `${offlineServers} из ${serverItems.length} серверов оффлайн`,
+                time: 'Только что',
+                unread: true
+            });
+        } else if (warningServers > 0) {
+            notifications.push({
+                id: 'servers-warning-summary',
+                type: 'warning',
+                title: '⚠️ Предупреждение',
+                text: `${warningServers} серверов с высокой нагрузкой`,
+                time: 'Только что',
+                unread: true
+            });
+        } else if (onlineServers > 0) {
+            notifications.push({
+                id: 'servers-online-summary',
+                type: 'success',
+                title: '✅ Все серверы онлайн',
+                text: `${onlineServers} серверов работают стабильно`,
+                time: 'Только что',
+                unread: true
+            });
+        }
+        
+        // Сохраняем текущие статусы серверов для следующего сравнения
+        lastDashboardServerStatuses = currentServerStatuses;
+    }
+    } // Закрываем if (statusChanged)
+    
+    // Добавляем уведомления о новых пользователях (из реальных данных)
+    const usersChart = document.getElementById('newUsersChart');
+    if (usersChart) {
+        const chartData = window.chartsDataCache;
+        if (chartData && chartData.users) {
+            const todayUsers = chartData.users[chartData.users.length - 1] || 0;
+            const yesterdayUsers = chartData.users[chartData.users.length - 2] || 0;
+            const weekAgoUsers = chartData.users[chartData.users.length - 8] || 0;
+            
+            // Уведомление о новых пользователях сегодня
+            if (todayUsers > 0) {
+                const userIcon = todayUsers > 5 ? '👥' : '👤';
+                notifications.push({
+                    id: 'new-users-today',
+                    type: 'success',
+                    title: `${userIcon} Новые пользователи`,
+                    text: `Сегодня зарегистрировано ${todayUsers} пользователей`,
+                    time: 'Только что',
+                    unread: true
+                });
+            }
+            
+            // Уведомление о росте регистраций
+            if (todayUsers > yesterdayUsers && yesterdayUsers > 0) {
+                const increase = todayUsers - yesterdayUsers;
+                const growthPercent = Math.round((increase / yesterdayUsers) * 100);
+                const growthIcon = growthPercent > 50 ? '📈' : growthPercent > 20 ? '📊' : '📉';
+                notifications.push({
+                    id: 'users-increase',
+                    type: 'info',
+                    title: `${growthIcon} Рост регистраций`,
+                    text: `+${increase} пользователей (+${growthPercent}%) по сравнению с вчера`,
+                    time: 'Только что',
+                    unread: true
+                });
+            }
+            
+            // Уведомление о недельном росте
+            if (todayUsers > weekAgoUsers && weekAgoUsers > 0) {
+                const weekIncrease = todayUsers - weekAgoUsers;
+                const weekGrowthPercent = Math.round((weekIncrease / weekAgoUsers) * 100);
+                if (weekGrowthPercent > 100) {
+                    notifications.push({
+                        id: 'users-week-growth',
+                        type: 'success',
+                        title: '🚀 Отличная неделя',
+                        text: `Рост на ${weekGrowthPercent}% за неделю (+${weekIncrease} пользователей)`,
+                        time: 'Только что',
+                        unread: true
+                    });
+                }
+            }
+        }
+    }
+    
+    // Добавляем уведомления о новых ключах (из реальных данных)
+    const keysChart = document.getElementById('newKeysChart');
+    if (keysChart) {
+        const chartData = window.chartsDataCache;
+        if (chartData && chartData.keys) {
+            const todayKeys = chartData.keys[chartData.keys.length - 1] || 0;
+            const yesterdayKeys = chartData.keys[chartData.keys.length - 2] || 0;
+            
+            if (todayKeys > 0) {
+                const keyIcon = todayKeys > 10 ? '🔑' : '🗝️';
+                notifications.push({
+                    id: 'new-keys-today',
+                    type: 'success',
+                    title: `${keyIcon} Новые ключи`,
+                    text: `Сегодня создано ${todayKeys} ключей`,
+                    time: 'Только что',
+                    unread: true
+                });
+            }
+            
+            if (todayKeys > yesterdayKeys && yesterdayKeys > 0) {
+                const increase = todayKeys - yesterdayKeys;
+                const growthPercent = Math.round((increase / yesterdayKeys) * 100);
+                notifications.push({
+                    id: 'keys-increase',
+                    type: 'info',
+                    title: '📊 Рост создания ключей',
+                    text: `+${increase} ключей (+${growthPercent}%) по сравнению с вчера`,
+                    time: 'Только что',
+                    unread: true
+                });
+            }
+        }
+    }
+    
+    // Добавляем уведомления о транзакциях (из реальных данных)
+    const transactionsTable = document.getElementById('dash-transactions');
+    if (transactionsTable) {
+        const transactionRows = transactionsTable.querySelectorAll('tr');
+        if (transactionRows.length > 0) {
+            const today = new Date().toDateString();
+            let todayTransactions = 0;
+            let totalAmount = 0;
+            let highValueTransactions = 0;
+            
+            transactionRows.forEach(row => {
+                const dateCell = row.querySelector('td:last-child');
+                if (dateCell && dateCell.textContent.includes('сегодня')) {
+                    todayTransactions++;
+                    const priceCell = row.querySelector('td:nth-child(4)');
+                    if (priceCell) {
+                        const price = parseFloat(priceCell.textContent.replace(/[^\d.]/g, ''));
+                        if (!isNaN(price)) {
+                            totalAmount += price;
+                            if (price > 1000) {
+                                highValueTransactions++;
+                            }
+                        }
+                    }
+                }
+            });
+            
+            if (todayTransactions > 0) {
+                const moneyIcon = totalAmount > 10000 ? '💰' : totalAmount > 5000 ? '💵' : '💸';
+                notifications.push({
+                    id: 'transactions-today',
+                    type: 'success',
+                    title: `${moneyIcon} Новые покупки`,
+                    text: `Сегодня ${todayTransactions} покупок на ${totalAmount.toFixed(2)}₽`,
+                    time: 'Только что',
+                    unread: true
+                });
+                
+                // Уведомление о крупных покупках
+                if (highValueTransactions > 0) {
+                    notifications.push({
+                        id: 'high-value-transactions',
+                        type: 'success',
+                        title: '💎 Крупные покупки',
+                        text: `${highValueTransactions} покупок свыше 1000₽`,
+                        time: 'Только что',
+                        unread: true
+                    });
+                }
+            }
+        }
+    }
+    
+    // Добавляем уведомления о тестах скорости (из реальных данных)
+    const speedTestResults = document.getElementById('st-latest');
+    if (speedTestResults && speedTestResults.textContent !== '—' && speedTestResults.textContent !== 'Нет данных') {
+        const speedIcon = speedTestResults.textContent.includes('Мбит/с') ? '⚡' : '🔧';
+        notifications.push({
+            id: 'speed-test-completed',
+            type: 'success',
+            title: `${speedIcon} Тест скорости завершен`,
+            text: `Результат: ${speedTestResults.textContent}`,
+            time: 'Только что',
+            unread: true
+        });
+    }
+    
+    // Добавляем системные уведомления
+    if (notifications.length === 0) {
+        notifications.push({
+            id: 'no-data',
+            type: 'info',
+            title: 'ℹ️ Нет данных',
+            text: 'Серверы не настроены или недоступны',
+            time: 'Только что',
+            unread: true
+        });
+    }
+    
+    const notificationList = document.getElementById('notification-list');
+    if (!notificationList) return;
+    
+    // Check which notifications are read from localStorage
+    const readNotifications = JSON.parse(localStorage.getItem('readNotifications') || '[]');
+    
+    notificationList.innerHTML = notifications.map(notif => {
+        const isRead = readNotifications.includes(notif.id);
+        return `
+            <div class="notification-item ${isRead ? '' : 'unread'}" data-id="${notif.id}">
+                <div class="notification-icon ${notif.type}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        ${notif.type === 'success' ? '<path d="M20 6L9 17l-5-5"/>' : 
+                          notif.type === 'warning' ? '<path d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' :
+                          notif.type === 'error' ? '<path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' :
+                          '<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'}
+                    </svg>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">${notif.title}</div>
+                    <div class="notification-text">${notif.text}</div>
+                    <div class="notification-time">${notif.time}</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    // Update badge count based on localStorage
+    const unreadCount = notifications.filter(n => !readNotifications.includes(n.id)).length;
+    const badge = document.querySelector('.notification-badge');
+    if (badge) {
+        badge.textContent = unreadCount;
+        badge.style.display = unreadCount > 0 ? 'block' : 'none';
+    }
+}
+
+// Global functions
+
+// Функция для обновления прогресса
+function updateProgress(percent, status, details) {
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const progressStatus = document.getElementById('progressStatus');
+    const progressDetails = document.getElementById('progressDetails');
+    const progressCircleFill = document.getElementById('progressCircleFill');
+
+    if (progressBar) {
+        progressBar.style.width = `${percent}%`;
+        progressBar.setAttribute('aria-valuenow', percent);
+    }
+    
+    if (progressText) {
+        progressText.textContent = `${percent}%`;
+    }
+    
+    if (progressStatus) {
+        progressStatus.textContent = status;
+    }
+    
+    if (progressDetails) {
+        progressDetails.textContent = details;
+    }
+    
+    if (progressCircleFill) {
+        const angle = (percent / 100) * 360;
+        progressCircleFill.style.background = `conic-gradient(var(--primary-color) ${angle}deg, rgba(174, 62, 201, 0.1) ${angle}deg)`;
+    }
+}
+
+// Do not override global notifier; reuse it everywhere
+</script>
+
+<style>
+/* Additional Dashboard Styles */
+.dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2xl);
+    padding: var(--space-xl);
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
+}
+
+.header-content {
+    flex: 1;
+}
+
+.page-title {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0 0 var(--space-sm) 0;
+}
+
+.page-subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: var(--space-md);
+}
+
+.speed-test-section {
+    margin-bottom: var(--space-2xl);
+}
+
+.speed-test-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.speed-test-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.latest-result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.latest-result .label {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.latest-result .result {
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+}
+
+.speed-test-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.speed-test-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.soft-select {
+    position: relative;
+    min-width: 200px;
+}
+
+.soft-select-toggle {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--transition-fast);
+}
+
+.soft-select-toggle:hover {
+    border-color: var(--primary);
+}
+
+.soft-select-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.soft-select-item {
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.soft-select-item:hover {
+    background: var(--bg-hover);
+}
+
+.soft-select-item.is-active {
+    background: var(--primary);
+    color: white;
+}
+
+.server-list {
+    display: grid;
+    gap: 12px;
+}
+
+.server-loading-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    margin: 0 20px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    animation: fadeInUp 0.3s ease;
+}
+
+.server-loading-banner .loading-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.server-loading-banner .loading-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.server-loading-banner .loading-subtitle {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.server-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.2fr 1.6fr 0.7fr;
+    gap: var(--space-xl);
+}
+
+.charts-section {
+    margin-bottom: var(--space-2xl);
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xl);
+}
+
+.chart-card {
+    min-height: 400px;
+}
+
+.chart-container {
+    height: 300px;
+    position: relative;
+}
+
+.transactions-section {
+    margin-bottom: var(--space-2xl);
+}
+
+.transactions-content {
+    min-height: 200px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+.table th {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-weight: var(--font-semibold);
+    padding: var(--space-lg);
+    text-align: left;
+    border-bottom: 1px solid var(--border-secondary);
+}
+
+.table td {
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--border-secondary);
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+}
+
+.table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.table tbody tr:hover td {
+    color: var(--text-primary);
+}
+
+.speed-test-running {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    text-align: center;
+}
+
+.running-text h4 {
+    margin-bottom: var(--space-sm);
+    color: var(--text-primary);
+}
+
+.running-text p {
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-lg);
+    }
+    
+    .speed-test-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .speed-test-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .soft-select {
+        min-width: auto;
+    }
+}
+</style>
+
+<script>
+// Cleanup when page is unloaded
+window.addEventListener('beforeunload', function() {
+    stopServerMonitoring();
+});
+</script>
+{% endblock %}

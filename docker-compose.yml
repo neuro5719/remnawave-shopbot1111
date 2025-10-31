@@ -1,0 +1,12 @@
+services:
+  remnawave-shopbot:
+    build: .
+    restart: unless-stopped
+    ports:
+      - '1488:1488'
+    volumes:
+      - .:/app/project
+    container_name: remnawave-shopbot
+    environment:
+      # Режим лицензионного сервера (true только для главного сервера с лицензиями)
+      - LICENSE_SERVER_MODE=false

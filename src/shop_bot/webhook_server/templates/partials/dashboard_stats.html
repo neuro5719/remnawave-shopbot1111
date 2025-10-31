@@ -1,0 +1,145 @@
+<!-- Users Card -->
+<div class="stat-card animate-fade-in-up" style="animation-delay: 0.1s">
+    <div class="stat-header">
+        <div class="stat-icon primary">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+        </div>
+        <div class="stat-trend {{ 'positive' if (stats.user_growth_percent or 0) >= 0 else 'negative' }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                {% if (stats.user_growth_percent or 0) >= 0 %}
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+                {% else %}
+                <polyline points="1 18 10.5 8.5 15.5 13.5 23 6"/>
+                <polyline points="7 18 1 18 1 12"/>
+                {% endif %}
+            </svg>
+            {% if (stats.user_growth_percent or 0) > 0 %}+{% endif %}{{ "%.1f"|format(stats.user_growth_percent or 0) }}%
+        </div>
+    </div>
+    <div class="stat-content">
+        <div class="stat-value">{{ stats.week_users or 0 }}</div>
+        <div class="stat-label">За неделю</div>
+        <div class="stat-description">
+            {% if (stats.today_users or 0) > 0 %}
+            +{{ stats.today_users }} сегодня
+            {% else %}
+            Новые за 7 дней
+            {% endif %}
+            <div class="stat-total">
+                <span class="total-label">За всё время:</span>
+                <span class="total-value">{{ stats.user_count }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Total Keys Card -->
+<div class="stat-card animate-fade-in-up" style="animation-delay: 0.2s">
+    <div class="stat-header">
+        <div class="stat-icon success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <circle cx="12" cy="16" r="1"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+        </div>
+        <div class="stat-trend {{ 'positive' if (stats.keys_growth_percent or 0) >= 0 else 'negative' }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                {% if (stats.keys_growth_percent or 0) >= 0 %}
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+                {% else %}
+                <polyline points="1 18 10.5 8.5 15.5 13.5 23 6"/>
+                <polyline points="7 18 1 18 1 12"/>
+                {% endif %}
+            </svg>
+            {% if (stats.keys_growth_percent or 0) > 0 %}+{% endif %}{{ "%.1f"|format(stats.keys_growth_percent or 0) }}%
+        </div>
+    </div>
+    <div class="stat-content">
+        <div class="stat-value">{{ stats.week_keys or 0 }}</div>
+        <div class="stat-label">За неделю</div>
+        <div class="stat-description">
+            {% if (stats.today_keys or 0) > 0 %}
+            +{{ stats.today_keys }} сегодня
+            {% else %}
+            Создано за 7 дней
+            {% endif %}
+            <div class="stat-total">
+                <span class="total-label">За всё время:</span>
+                <span class="total-value">{{ stats.total_keys }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Card -->
+<div class="stat-card animate-fade-in-up" style="animation-delay: 0.3s">
+    <div class="stat-header">
+        <div class="stat-icon warning">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+        </div>
+        <div class="stat-trend {{ 'positive' if (stats.revenue_growth_percent or 0) >= 0 else 'negative' }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                {% if (stats.revenue_growth_percent or 0) >= 0 %}
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+                {% else %}
+                <polyline points="1 18 10.5 8.5 15.5 13.5 23 6"/>
+                <polyline points="7 18 1 18 1 12"/>
+                {% endif %}
+            </svg>
+            {% if (stats.revenue_growth_percent or 0) > 0 %}+{% endif %}{{ "%.1f"|format(stats.revenue_growth_percent or 0) }}%
+        </div>
+    </div>
+    <div class="stat-content">
+        <div class="stat-value">₽{{ "%.0f"|format(stats.week_revenue or 0) }}</div>
+        <div class="stat-label">За неделю</div>
+        <div class="stat-description">
+            {% if (stats.today_revenue or 0) > 0 %}
+            +₽{{ "%.0f"|format(stats.today_revenue) }} сегодня
+            {% else %}
+            Доход за 7 дней
+            {% endif %}
+            <div class="stat-total">
+                <span class="total-label">За всё время:</span>
+                <span class="total-value">₽{{ "%.0f"|format(stats.total_spent) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Hosts Card -->
+<div class="stat-card animate-fade-in-up" style="animation-delay: 0.4s">
+    <div class="stat-header">
+        <div class="stat-icon success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+            </svg>
+        </div>
+        <div class="stat-status online">
+            <div class="status-dot"></div>
+            Онлайн
+        </div>
+    </div>
+    <div class="stat-content">
+        <div class="stat-value">{{ stats.host_count }}</div>
+        <div class="stat-label">Активных хостов</div>
+        <div class="stat-description">
+            {% if open_tickets_count and open_tickets_count > 0 %}
+            <span class="text-warning">Открытые тикеты: {{ open_tickets_count }}</span>
+            {% else %}
+            Все системы работают
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,3089 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки - Remnawave Admin Panel{% endblock %}
+
+{% block content %}
+<!-- Global notifications are handled by script.js; no local container here -->
+
+<div class="page-header">
+    <div class="header-content">
+        <h1 class="page-title">Настройки</h1>
+        <p class="page-subtitle">Панель, боты, платежи, хосты и контент</p>
+    </div>
+    <div class="header-actions">
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            <span>Система готова к работе</span>
+  </div>
+    </div>
+</div>
+
+<!-- Status Indicator removed as requested -->
+
+<!-- Settings Navigation -->
+<div class="settings-nav">
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-section="panel">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="9" y1="9" x2="15" y2="9"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+  </div>
+            <span class="nav-text">Панель</span>
+        </button>
+        <button class="nav-tab" data-section="bot">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+    </div>
+            <span class="nav-text">Бот</span>
+        </button>
+        <button class="nav-tab" data-section="support-bot">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+  </div>
+            <span class="nav-text">Support-бот</span>
+        </button>
+        <button class="nav-tab" data-section="payments">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+            </div>
+            <span class="nav-text">Платежи</span>
+        </button>
+        <button class="nav-tab" data-section="hosts">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+            </div>
+            <span class="nav-text">Хосты/Тарифы</span>
+        </button>
+        <button class="nav-tab" data-section="referrals">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            <span class="nav-text">Рефералы</span>
+        </button>
+        <button class="nav-tab" data-section="trial">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12,6 12,12 16,14"/>
+                </svg>
+            </div>
+            <span class="nav-text">Триал</span>
+        </button>
+        <button class="nav-tab" data-section="content">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14,2 14,8 20,8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10,9 9,9 8,9"/>
+                </svg>
+            </div>
+            <span class="nav-text">Контент</span>
+        </button>
+        <button class="nav-tab" data-section="monitoring">
+            <div class="nav-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 20V10"/>
+                    <path d="M12 20V4"/>
+                    <path d="M6 20v-6"/>
+                </svg>
+            </div>
+            <span class="nav-text">Мониторинг</span>
+        </button>
+  </div>
+</div>
+
+
+<style>
+  /* Settings Tabs Styles */
+  .settings-nav {
+    margin-bottom: var(--space-xl);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    padding: var(--space-sm);
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-medium);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-tab::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(174, 62, 201, 0.1), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .nav-tab:hover::before {
+    left: 100%;
+  }
+
+  .nav-tab:hover {
+    color: var(--text-primary);
+    background: rgba(174, 62, 201, 0.05);
+    border-color: rgba(174, 62, 201, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .nav-tab.active {
+    color: var(--primary);
+    background: rgba(174, 62, 201, 0.1);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(174, 62, 201, 0.1);
+  }
+
+  .nav-tab.active .nav-icon {
+    color: var(--primary);
+  }
+
+  .nav-tab .nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+  }
+
+  .nav-tab .nav-text {
+    white-space: nowrap;
+  }
+
+  /* Settings Content */
+  .settings-content {
+    position: relative;
+    min-height: 400px;
+  }
+
+  .settings-container {
+    position: relative;
+  }
+
+  .settings-section {
+    display: none;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+  }
+
+  .settings-section.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+    animation: slideInUp 0.4s ease;
+  }
+
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideOutDown {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+  }
+
+  .settings-section.slide-out {
+    animation: slideOutDown 0.3s ease forwards;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .nav-tabs {
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    
+    .nav-tab {
+      justify-content: flex-start;
+      width: 100%;
+    }
+  }
+
+  /* Inline edit collapse animation */
+  .collapse { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 220ms ease, opacity 220ms ease; }
+  .collapse.show { opacity: 1; }
+  .plan-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .plan-label { margin-right: 4px; min-width: 200px; }
+  .plan-edit form { display: inline-flex; gap: 6px; align-items: center; padding-top: 6px; }
+  .button-secondary { background: #f0f0f0; color: #333; border: 1px solid #ddd; }
+  .button-secondary:hover { background: #e9e9e9; }
+  .plan-edit-toggle[aria-expanded="true"] { transform: rotate(0deg); }
+  .plan-edit-toggle { transition: transform 180ms ease; }
+
+  /* Plans list spacing */
+  .plans-section .plan-list { list-style: none; padding-left: 0; margin: 6px 0 10px; }
+  .plans-section .plan-list > li { padding: 6px 0; }
+  /* Slight separation for the inline delete button */
+  .plans-section .plan-row form[action*="delete_plan"] { margin-left: 6px; }
+  /* Add new plan form: proper gaps and wrapping */
+  .plans-section form.form-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .plans-section form.form-inline .form-control.pill { min-width: 140px; }
+  .plans-section form.form-inline input[name="months"].form-control { width: 90px; min-width: 90px; }
+  .plans-section form.form-inline input[name="price"].form-control { width: 120px; min-width: 120px; }
+
+  /* Soft-select использует глобальные стили из static/css/style.css */
+  .soft-select { position: relative; }
+  .soft-select select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .soft-select-toggle {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    background: rgba(17,20,28,.45);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 12px;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+  }
+  .soft-select-toggle:hover {
+    background: rgba(17,20,28,.6);
+    border-color: rgba(255,255,255,.2);
+  }
+  .soft-select-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: rgba(17,20,28,.95);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+  }
+  .soft-select-menu.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .soft-select-item {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text-primary);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .soft-select-item:last-child {
+    border-bottom: none;
+  }
+  .soft-select-item:hover {
+    background: rgba(174,62,201,.15);
+  }
+  .soft-select-item.selected {
+    background: rgba(174,62,201,.2);
+    color: #ae3ec9;
+    font-weight: 500;
+  }
+  /* Бейдж даты без лишних линий */
+  #backup-date.badge { border: 0; }
+  /* Небольшой отступ сверху для текста под селектом на узких экранах */
+  @media (max-width: 767.98px){
+    #backup-date.badge { margin-top: 6px; }
+  }
+
+  /* Правки для "линий" в блоке выбора файла */
+  #btn-pick-file.btn,
+  #picked-file-name.form-control {
+    border-color: rgba(255,255,255,.14) !important;
+    box-shadow: none !important;
+    background: rgba(17,20,28,.45) !important;
+    color: inherit;
+  }
+  /* Единая "пилюля": скрываем внутренние границы, оставляем только внешние */
+  #btn-pick-file.btn { border-right-width: 0 !important; }
+  #picked-file-name.form-control { border-left-width: 0 !important; }
+  /* Сохраняем цельные скругления только на внешних краях */
+  .input-group > .btn.pill.rounded-start { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+  .input-group > .form-control.pill.rounded-end { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+  /* Наведение/фокус без подсветки швов */
+  #btn-pick-file.btn:hover,
+  #btn-pick-file.btn:focus,
+  #picked-file-name.form-control:focus {
+    background: rgba(17,20,28,.52) !important;
+    border-color: rgba(255,255,255,.18) !important;
+    box-shadow: none !important;
+  }
+</style>
+
+<div class="settings-container">
+	<div class="settings-column-left">
+		<section class="settings-section" id="hosts">
+			<h2>Управление Хостами (Серверами)</h2>
+
+			<div class="row g-3 align-items-start">
+				<div class="col-12 col-lg-5">
+					<div class="host-card">
+						<h4>Добавить новый хост</h4>
+						<form action="{{ url_for('add_host_route') }}" method="post">
+							<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+							<div class="form-group">
+								<label for="host_name">Название хоста:</label>
+								<input type="text" id="host_name" name="host_name" class="form-control" required />
+							</div>
+							<div class="form-group">
+								<label for="remnawave_base_url">Базовый URL Remnawave:</label>
+								<input type="url" id="remnawave_base_url" name="remnawave_base_url" class="form-control" placeholder="https://panel.example.com" required />
+							</div>
+							<div class="form-group password-wrapper">
+								<label for="remnawave_api_token">API Token:</label>
+								<input type="password" id="remnawave_api_token" name="remnawave_api_token" class="form-control" required />
+								<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+							</div>
+							<div class="form-group">
+								<label for="squad_uuid">Squad UUID:</label>
+								<input type="text" id="squad_uuid" name="squad_uuid" class="form-control" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+							</div>
+							<button type="submit" class="btn btn-primary">Добавить</button>
+						</form>
+					</div>
+				</div>
+				<div class="col-12 col-lg-7">
+					{% if hosts %}
+						{% for host in hosts %}
+						<div class="host-card">
+							<div class="host-header">
+								<h3>{{ host.host_name }}</h3>
+								<form action="{{ url_for('delete_host_route', host_name=host.host_name) }}" method="post" data-confirm="Вы уверены, что хотите удалить этот хост и все его тарифы?">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+									<button type="submit" class="btn btn-danger btn-sm">
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+											<polyline points="3,6 5,6 21,6"/>
+											<path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+											<line x1="10" y1="11" x2="10" y2="17"/>
+											<line x1="14" y1="11" x2="14" y2="17"/>
+										</svg>
+										Удалить
+									</button>
+								</form>
+							</div>
+
+							<form action="{{ url_for('update_host_url_route') }}" method="post" class="form-inline edit-row" data-edit-row>
+								<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+								<input type="hidden" name="host_name" value="{{ host.host_name }}" />
+								<label class="form-label" for="host_url_{{ loop.index }}">URL панели Remnawave:</label>
+								<input id="host_url_{{ loop.index }}" class="form-control pill" type="text" name="host_url" value="{{ host.host_url or '' }}" data-edit-target readonly />
+								<div class="edit-actions">
+									<button type="button" class="btn btn-outline-secondary btn-sm pill" data-action="edit">Редактировать</button>
+									<button type="submit" class="btn btn-primary btn-sm pill d-none" data-action="save">Сохранить</button>
+									<button type="button" class="btn btn-outline-secondary btn-sm pill d-none" data-action="cancel">Отмена</button>
+								</div>
+							</form>
+
+							<form action="{{ url_for('rename_host_route') }}" method="post" class="form-inline edit-row" data-edit-row>
+								<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+								<input type="hidden" name="old_host_name" value="{{ host.host_name }}" />
+								<label class="form-label" for="new_host_name_{{ loop.index }}">Имя хоста:</label>
+								<input id="new_host_name_{{ loop.index }}" class="form-control pill" type="text" name="new_host_name" value="{{ host.host_name or '' }}" data-edit-target readonly />
+								<div class="edit-actions">
+									<button type="button" class="btn btn-outline-secondary btn-sm pill" data-action="edit">Редактировать</button>
+									<button type="submit" class="btn btn-primary btn-sm pill d-none" data-action="save">Сохранить</button>
+									<button type="button" class="btn btn-outline-secondary btn-sm pill d-none" data-action="cancel">Отмена</button>
+								</div>
+							</form>
+
+							<form action="{{ url_for('update_host_subscription_route') }}" method="post" class="form-inline" style="margin: 8px 0;">
+								<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+								<input type="hidden" name="host_name" value="{{ host.host_name }}" />
+								<input class="form-control pill" type="text" name="host_subscription_url" placeholder="Ссылка подписки для этого хоста" value="{{ host.subscription_url or '' }}" />
+								<button type="submit" class="btn btn-outline-secondary btn-sm pill" style="margin-left:6px;">Сохранить ссылку</button>
+							</form>
+
+							<div class="card glass" style="margin: 8px 0;">
+							  <div class="card-body">
+								<h4 class="card-title" style="margin-bottom:8px;">SSH для Speedtest</h4>
+								<form action="{{ url_for('update_host_ssh_route') }}" method="post" class="form-inline">
+								  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+								  <input type="hidden" name="host_name" value="{{ host.host_name }}" />
+								  <div class="row g-2 align-items-end">
+									<div class="col-12 col-md-3">
+									  <label class="form-label" for="ssh_host_{{ loop.index }}">SSH Host</label>
+									  <input id="ssh_host_{{ loop.index }}" type="text" class="form-control pill" name="ssh_host" value="{{ host.ssh_host or '' }}" placeholder="example.com или 1.2.3.4" />
+									</div>
+									<div class="col-6 col-md-2">
+									  <label class="form-label" for="ssh_port_{{ loop.index }}">Port</label>
+									  <input id="ssh_port_{{ loop.index }}" type="number" class="form-control pill" name="ssh_port" value="{{ host.ssh_port or '' }}" placeholder="22" />
+									</div>
+									<div class="col-6 col-md-2">
+									  <label class="form-label" for="ssh_user_{{ loop.index }}">User</label>
+									  <input id="ssh_user_{{ loop.index }}" type="text" class="form-control pill" name="ssh_user" value="{{ host.ssh_user or '' }}" placeholder="root" />
+									</div>
+									<div class="col-12 col-md-5">
+									  <label class="form-label" for="ssh_password_{{ loop.index }}">Пароль (или оставьте пустым при ключе)</label>
+									  <input id="ssh_password_{{ loop.index }}" type="password" class="form-control pill" name="ssh_password" value="{{ host.ssh_password or '' }}" />
+									</div>
+									<div class="col-12 col-md-7">
+									  <label class="form-label" for="ssh_key_path_{{ loop.index }}">Путь к приватному ключу (на сервере панели)</label>
+									  <input id="ssh_key_path_{{ loop.index }}" type="text" class="form-control pill" name="ssh_key_path" value="{{ host.ssh_key_path or '' }}" placeholder="/app/keys/id_rsa" />
+									</div>
+									<div class="col-12 col-md-5 d-flex align-items-end">
+									  <button type="submit" class="btn btn-primary btn-sm pill">Сохранить SSH</button>
+									  <button type="submit" class="btn btn-outline-secondary btn-sm pill" style="margin-left:8px;" title="Автоустановка speedtest-клиента на хосте по SSH" formaction="{{ url_for('auto_install_speedtest_route', host_name=host.host_name) }}">
+										Автоустановка Speedtest
+									  </button>
+									</div>
+									<div class="col-12">
+									  <small class="text-secondary">Если указан ключ — пароль может быть пустым.</small>
+									</div>
+								  </div>
+								</form>
+							  </div>
+
+							<div class="plans-section">
+								<h4>Тарифы:</h4>
+								{% if host.plans %}
+								<ul class="plan-list">
+									{% for plan in host.plans %}
+									<li>
+										<div class="plan-row">
+											<span class="plan-label">{{ plan.plan_name }} — {{ plan.months }} мес — {{ plan.price|round(0) }} RUB</span>
+											<button type="button" class="btn btn-outline-secondary btn-sm pill plan-edit-toggle" data-target="#edit-{{ plan.plan_id }}">Редактировать</button>
+											<form action="{{ url_for('delete_plan_route', plan_id=plan.plan_id) }}" method="post" style="display:inline-block;" data-confirm="Удалить тариф '{{ plan.plan_name }}'?">
+												<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+												<button type="submit" class="btn btn-danger btn-sm" title="Удалить">×</button>
+											</form>
+										</div>
+										<div id="edit-{{ plan.plan_id }}" class="plan-edit collapse">
+											<form action="{{ url_for('update_plan_route', plan_id=plan.plan_id) }}" method="post" class="form-inline">
+												<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+												<input type="text" class="form-control pill" name="plan_name" value="{{ plan.plan_name }}" placeholder="Название" required style="min-width:140px;" />
+												<input type="number" class="form-control pill" name="months" value="{{ plan.months }}" placeholder="Мес." required style="width:80px;" />
+												<input type="number" step="0.01" class="form-control pill" name="price" value="{{ plan.price }}" placeholder="Цена" required style="width:110px;" />
+												<button type="submit" class="btn btn-primary btn-sm pill">Сохранить</button>
+											</form>
+										</div>
+									</li>
+									{% endfor %}
+								</ul>
+								{% else %}
+								<p>Тарифы не добавлены.</p>
+								{% endif %}
+								<h5>Добавить новый тариф:</h5>
+								<form action="{{ url_for('add_plan_route') }}" method="post" class="form-inline">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+									<input type="hidden" name="host_name" value="{{ host.host_name }}" />
+									<input type="text" class="form-control pill" name="plan_name" placeholder="Название" required />
+									<input type="number" class="form-control pill" name="months" placeholder="Мес." required />
+									<input type="number" step="0.01" class="form-control pill" name="price" placeholder="Цена" required />
+									<button type="submit" class="btn btn-primary btn-sm pill">+</button>
+								</form>
+							</div>
+						</div>
+						{% endfor %}
+					{% else %}
+						<p>Хосты еще не добавлены.</p>
+					{% endif %}
+				</div>
+			</div>
+
+			{# --- SSH Цели для Speedtest (отдельно от хостов) --- #}
+			<div class="hr-text">SSH цели для Speedtest (не зависят от хостов)</div>
+			<div class="row g-3 align-items-start">
+				<div class="col-12 col-lg-5">
+					<div class="host-card">
+						<h4>Добавить SSH-цель</h4>
+						<form action="{{ url_for('create_ssh_target_route') }}" method="post">
+							<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+							<div class="form-group">
+								<label for="ssh_target_name">Название цели:</label>
+								<input type="text" id="ssh_target_name" name="target_name" required />
+							</div>
+							<div class="form-group">
+								<label for="ssh_target_host">SSH Host:</label>
+								<input type="text" id="ssh_target_host" name="ssh_host" placeholder="example.com или 1.2.3.4" required />
+							</div>
+							<div class="row g-2">
+								<div class="col-6">
+									<label class="form-label" for="ssh_target_port">Port</label>
+									<input class="form-control pill" type="number" id="ssh_target_port" name="ssh_port" value="22" />
+								</div>
+								<div class="col-6">
+									<label class="form-label" for="ssh_target_user">User</label>
+									<input class="form-control pill" type="text" id="ssh_target_user" name="ssh_user" placeholder="root" />
+								</div>
+							</div>
+							<div class="form-group password-wrapper">
+								<label for="ssh_target_password">Пароль (или оставьте пустым при ключе)</label>
+								<input type="password" id="ssh_target_password" name="ssh_password" class="form-control" />
+								<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+							</div>
+							<div class="form-group">
+								<label for="ssh_target_key">Путь к приватному ключу (на сервере панели)</label>
+								<input type="text" id="ssh_target_key" name="ssh_key_path" placeholder="/app/keys/id_rsa" />
+							</div>
+							<div class="form-group">
+								<label for="ssh_target_desc">Описание</label>
+								<input type="text" id="ssh_target_desc" name="description" />
+							</div>
+							<button type="submit" class="btn btn-primary">Добавить</button>
+						</form>
+					</div>
+				</div>
+				<div class="col-12 col-lg-7">
+					<div class="host-card">
+						<h4>SSH-цели</h4>
+						{% if ssh_targets %}
+							{% for t in ssh_targets %}
+							<div class="card glass" style="margin:8px 0;">
+								<div class="card-body">
+									<div class="host-header">
+										<h3>{{ t.target_name }}</h3>
+										<form action="{{ url_for('delete_ssh_target_route', target_name=t.target_name) }}" method="post" data-confirm="Удалить SSH-цель '{{ t.target_name }}'?">
+											<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+											<button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+										</form>
+									</div>
+
+									<form action="{{ url_for('update_ssh_target_route', target_name=t.target_name) }}" method="post" class="form-inline" style="margin: 8px 0;">
+										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+										<div class="row g-2 align-items-end">
+											<div class="col-12 col-md-3">
+												<label class="form-label">SSH Host</label>
+												<input type="text" class="form-control pill" name="ssh_host" value="{{ t.ssh_host or '' }}" placeholder="example.com" />
+											</div>
+											<div class="col-6 col-md-2">
+												<label class="form-label">Port</label>
+												<input type="number" class="form-control pill" name="ssh_port" value="{{ t.ssh_port or '' }}" placeholder="22" />
+											</div>
+											<div class="col-6 col-md-2">
+												<label class="form-label">User</label>
+												<input type="text" class="form-control pill" name="ssh_user" value="{{ t.ssh_user or '' }}" placeholder="root" />
+											</div>
+											<div class="col-12 col-md-5">
+												<label class="form-label">Пароль</label>
+												<input type="password" class="form-control pill" name="ssh_password" value="{{ t.ssh_password or '' }}" />
+											</div>
+											<div class="col-12 col-md-7">
+												<label class="form-label">Путь к приватному ключу</label>
+												<input type="text" class="form-control pill" name="ssh_key_path" value="{{ t.ssh_key_path or '' }}" placeholder="/app/keys/id_rsa" />
+											</div>
+											<div class="col-12 col-md-5">
+												<label class="form-label">Описание</label>
+												<input type="text" class="form-control pill" name="description" value="{{ t.description or '' }}" />
+											</div>
+											<div class="col-12 col-md-5 d-flex align-items-end">
+												<button type="submit" class="btn btn-primary btn-sm pill">Сохранить</button>
+											</div>
+										</div>
+									</form>
+
+									<div class="d-flex gap-2">
+										<form action="{{ url_for('run_ssh_target_speedtest_route', target_name=t.target_name) }}" method="post">
+											<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+											<button type="submit" class="btn btn-outline-primary btn-sm pill">Тест скорости (SSH)</button>
+										</form>
+										<form action="{{ url_for('auto_install_speedtest_on_target_route', target_name=t.target_name) }}" method="post">
+											<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+											<button type="submit" class="btn btn-outline-secondary btn-sm pill">Автоустановка Speedtest</button>
+										</form>
+									</div>
+								</div>
+							</div>
+							{% endfor %}
+						{% else %}
+							<p>SSH-цели не добавлены.</p>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+<!-- Settings Content Container -->
+<div class="settings-content">
+    <div class="settings-container">
+        <form action="{{ url_for('settings_page') }}" method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next_hash" id="settings-next-hash" value="#panel" />
+			<section class="settings-section" id="panel">
+				<div class="card">
+					<div class="card-header"><h2 class="card-title">Настройки Панели</h2></div>
+					<div class="card-body">
+						<div class="form-group">
+							<label for="panel_login">Логин для входа в панель:</label>
+							<input
+								type="text"
+								id="panel_login"
+								name="panel_login"
+								value="{{ settings.panel_login or '' }}"
+								required
+							/>
+						</div>
+						<div class="form-group password-wrapper">
+							<label for="panel_password">Новый пароль (оставьте пустым, чтобы не менять):</label>
+							<input type="password" id="panel_password" name="panel_password" class="form-control" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+						<div class="mb-3">
+                            <label class="form-label" for="backup_interval_days">Автобэкап базы (каждые N дней)</label>
+                            <input class="form-control pill-md" type="number" min="0" step="1" id="backup_interval_days" name="backup_interval_days" value="{{ settings.backup_interval_days or '1' }}" placeholder="1" />
+                            <div class="form-text">0 — отключить автобэкап. При включении архив БД будет отправляться администраторам и сохраняться в /app/project/backups.</div>
+                        </div>
+
+                        <div class="backup-section">
+                          <div class="backup-grid">
+                            <!-- Создание бэкапа -->
+                            <div class="backup-card">
+                              <div class="backup-card-header">
+                                <h4 class="backup-title">
+                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                    <polyline points="17,21 17,13 7,13 7,21"/>
+                                    <polyline points="7,3 7,8 15,8"/>
+                                  </svg>
+                                  Создание бэкапа
+                                </h4>
+                              </div>
+                              <div class="backup-card-body">
+                                <p class="backup-description">Создайте резервную копию текущей базы данных</p>
+                              <button type="submit"
+                                        class="btn btn-primary backup-btn"
+                                      formmethod="post"
+                                      formaction="{{ url_for('backup_db_route') }}"
+                                      title="Скачать текущий архив БД">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7,10 12,15 17,10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                  </svg>
+                                Скачать бэкап БД
+                              </button>
+                              </div>
+                            </div>
+
+                            <!-- Восстановление бэкапа -->
+                            <div class="backup-card">
+                              <div class="backup-card-header">
+                                <h4 class="backup-title">
+                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17,10 12,5 7,10"/>
+                                    <line x1="12" y1="5" x2="12" y2="21"/>
+                                  </svg>
+                                  Восстановление
+                                </h4>
+                              </div>
+                              <div class="backup-card-body">
+                                <div class="backup-restore-section">
+                                  <label class="form-label">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                      <polyline points="14,2 14,8 20,8"/>
+                                    </svg>
+                                    Выберите готовый бэкап с сервера:
+                                  </label>
+                                  <div class="backup-select-container">
+                                    <div class="modern-select" data-target="existing_backup">
+                                      <select class="form-select" id="existing_backup" name="existing_backup">
+                                        <option value="" selected>— Выберите архив из списка —</option>
+                                        {% for b in backups %}
+                                          <option value="{{ b.name }}" data-mtime="{{ b.mtime_ts }}" data-mtime-text="{{ b.mtime }}">{{ b.name }}</option>
+                                        {% endfor %}
+                                      </select>
+                                      <div class="modern-select-toggle" id="existing_backup_toggle">
+                                        <span class="select-text">— Выберите архив из списка —</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="select-arrow">
+                                          <polyline points="6,9 12,15 18,9"/>
+                                        </svg>
+                                    </div>
+                                      <div class="modern-select-menu" id="existing_backup_menu"></div>
+                                  </div>
+                                    <div class="backup-date-badge" id="backup-date" title="Дата архива">
+                                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                      </svg>
+                                      —
+                                </div>
+                                  </div>
+                                  <div class="form-help">Дата выбранного архива отображается справа</div>
+                              </div>
+
+                                <div class="backup-upload-section">
+                                  <div class="upload-divider">
+                                    <span class="divider-text">или</span>
+                                  </div>
+                                  <label class="form-label">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                      <polyline points="17,10 12,5 7,10"/>
+                                      <line x1="12" y1="5" x2="12" y2="21"/>
+                                    </svg>
+                                    Загрузите свой файл (.zip или .db):
+                                  </label>
+                                  <div class="file-upload-container">
+                                    <div class="file-input-wrapper">
+                                      <button type="button" class="btn btn-outline-secondary file-pick-btn" id="btn-pick-file">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                          <polyline points="17,10 12,5 7,10"/>
+                                          <line x1="12" y1="5" x2="12" y2="21"/>
+                                        </svg>
+                                    Выбрать файл
+                                  </button>
+                                      <input type="text" class="file-name-input" id="picked-file-name" value="Файл не выбран" readonly>
+                                </div>
+                                    <input class="d-none" type="file" id="db_file" name="db_file" accept=".zip,.db" />
+                                  </div>
+                                </div>
+
+                                <div class="backup-actions">
+                                  <button type="button"
+                                          id="btn-restore-db"
+                                          data-action-url="{{ url_for('restore_db_route') }}"
+                                          class="btn btn-danger restore-btn"
+                                        title="Текущая БД будет заменена на содержимое выбранного архива">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                      <polyline points="17,10 12,5 7,10"/>
+                                      <line x1="12" y1="5" x2="12" y2="21"/>
+                                    </svg>
+                                  Восстановить
+                                </button>
+                              </div>
+                                <div class="backup-warning">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                    <line x1="12" y1="9" x2="12" y2="13"/>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                  </svg>
+                                  Перед восстановлением текущая база автоматически сохраняется в /app/project/backups
+                            </div>
+                          </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Notification Sound Settings -->
+                        <div class="form-group">
+                            <label class="form-label">Звуки уведомлений</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="notification_sound_enabled" name="notification_sound_enabled" 
+                                       {% if settings.notification_sound_enabled != False %}checked{% endif %} />
+                                <label for="notification_sound_enabled" class="toggle-label">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="toggle-text">Включить звуковые уведомления</span>
+                            </div>
+                            <div class="form-text">Звуковые уведомления для критических событий (сервер недоступен, новые пользователи, транзакции)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="settings-section" id="monitoring">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Мониторинг ресурсов</h2></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="hidden" name="monitoring_enabled" value="false" />
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="monitoring_enabled" name="monitoring_enabled" value="true" {% if (settings.monitoring_enabled or 'true') == 'true' %}checked{% endif %}>
+                                <label class="form-check-label" for="monitoring_enabled">Включить мониторинг и алерты</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="monitoring_interval_sec">Интервал сбора (сек)</label>
+                                <input class="form-control pill" type="number" min="30" step="10" id="monitoring_interval_sec" name="monitoring_interval_sec" value="{{ settings.monitoring_interval_sec or '300' }}" />
+                                <div class="form-text">Как часто собирать метрики локально и по SSH.</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="monitoring_alert_cooldown_sec">Кулдаун алертов (сек)</label>
+                                <input class="form-control pill" type="number" min="60" step="60" id="monitoring_alert_cooldown_sec" name="monitoring_alert_cooldown_sec" value="{{ settings.monitoring_alert_cooldown_sec or '3600' }}" />
+                                <div class="form-text">Минимальная пауза между повторами одинаковых алертов.</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-1">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="monitoring_cpu_threshold">Порог CPU (%)</label>
+                                <input class="form-control pill" type="number" min="10" max="100" step="1" id="monitoring_cpu_threshold" name="monitoring_cpu_threshold" value="{{ settings.monitoring_cpu_threshold or '90' }}" />
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="monitoring_mem_threshold">Порог RAM (%)</label>
+                                <input class="form-control pill" type="number" min="10" max="100" step="1" id="monitoring_mem_threshold" name="monitoring_mem_threshold" value="{{ settings.monitoring_mem_threshold or '90' }}" />
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="monitoring_disk_threshold">Порог диска (%)</label>
+                                <input class="form-control pill" type="number" min="10" max="100" step="1" id="monitoring_disk_threshold" name="monitoring_disk_threshold" value="{{ settings.monitoring_disk_threshold or '90' }}" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+			<section class="settings-section" id="bot">
+				<div class="card">
+					<div class="card-header"><h2 class="card-title">Настройка Бота</h2></div>
+					<div class="card-body">
+						<div class="status-bar" style="margin-bottom: 10px;">
+							<p><strong>Статус:</strong>
+								{% if support_bot_status and support_bot_status.is_running %}
+									<span class="badge badge-success">запущен</span>
+								{% else %}
+									<span class="badge badge-danger">остановлен</span>
+								{% endif %}
+							</p>
+						</div>
+						<div class="form-group password-wrapper">
+							<label for="telegram_bot_token">Токен бота:</label>
+							<input
+								type="password"
+								id="telegram_bot_token"
+								name="telegram_bot_token"
+								value="{{ settings.telegram_bot_token or '' }}"
+								class="form-control"
+								required
+							/>
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+						<div class="form-group">
+							<label for="telegram_bot_username">Username бота (без @):</label>
+							<input
+								type="text"
+								id="telegram_bot_username"
+								name="telegram_bot_username"
+								value="{{ settings.telegram_bot_username or '' }}"
+								required
+							/>
+						</div>
+						<div class="form-group">
+							<label for="admin_telegram_id">Telegram ID Администратора:</label>
+							<input
+								type="text"
+								id="admin_telegram_id"
+								name="admin_telegram_id"
+								value="{{ settings.admin_telegram_id or '' }}"
+								required
+							/>
+						</div>
+					</div>
+				</div>
+			</section>
+			<section class="settings-section" id="support-bot">
+                <div class="card glass">
+                    <div class="card-header"><h2 class="card-title">Настройки Support-бота</h2></div>
+                    <div class="card-body">
+                        <div class="status-bar" style="margin-bottom: 10px;">
+                            <p><strong>Статус:</strong>
+                                {% if support_bot_status and support_bot_status.is_running %}
+                                    <span class="badge badge-success">запущен</span>
+                                {% else %}
+                                    <span class="badge badge-danger">остановлен</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="form-group password-wrapper">
+                            <label for="support_bot_token">Токен support-бота:</label>
+                            <input type="password" id="support_bot_token" name="support_bot_token" value="{{ settings.support_bot_token or '' }}" class="form-control" required />
+                            <button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="support_bot_username">Username support-бота (без @):</label>
+                            <input type="text" id="support_bot_username" name="support_bot_username" value="{{ settings.support_bot_username or '' }}" />
+                        </div>
+                        <div class="form-group">
+                            <label for="support_forum_chat_id">ID саппорт-чата (forum chat id):</label>
+                            <input type="text" id="support_forum_chat_id" name="support_forum_chat_id" value="{{ settings.support_forum_chat_id or '' }}" class="form-control pill" />
+                            <small class="text-secondary">Укажите ID forum-чата, если нужен вывод тикетов в обсуждения.</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            			<section class="settings-section" id="referrals">
+				<div class="card">
+					<div class="card-header"><h2 class="card-title">Настройки Реферальной программы</h2></div>
+					<div class="card-body">
+						<div class="mb-3">
+							<input type="hidden" name="enable_referrals" value="false" />
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="enable_referrals" name="enable_referrals" value="true" {% if settings.enable_referrals == 'true' %}checked{% endif %}>
+								<label class="form-check-label" for="enable_referrals">Включить реферальную систему</label>
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="referral_reward_type">Тип начисления</label>
+							<div class="input-group with-prefix">
+                                <span class="input-group-text"><i class="ti ti-gift"></i></span>
+                                <div class="soft-select flex-grow-1" data-target="referral_reward_type">
+                                    <button type="button" class="soft-select-toggle" id="referral_reward_type_toggle">—</button>
+                                    <div class="soft-select-menu" id="referral_reward_type_menu"></div>
+                                    <select class="form-select rounded-3 select-soft" id="referral_reward_type" name="referral_reward_type">
+                                        <option value="percent_purchase" {% if (settings.referral_reward_type or 'percent_purchase') == 'percent_purchase' %}selected{% endif %}>Процент с покупки реферала</option>
+                                        <option value="fixed_purchase" {% if settings.referral_reward_type == 'fixed_purchase' %}selected{% endif %}>Фиксированная сумма за покупку реферала</option>
+                                        <option value="fixed_start_referrer" {% if settings.referral_reward_type == 'fixed_start_referrer' %}selected{% endif %}>Фиксированный бонус пригласившему при старте по реферальной ссылке</option>
+                                    </select>
+                                </div>
+                            </div>
+							<div class="form-text text-secondary">Показываются только параметры, актуальные для выбранного типа.</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="minimum_withdrawal">Минимальная сумма для вывода</label>
+							<input class="form-control pill-md" type="number" id="minimum_withdrawal" name="minimum_withdrawal" value="{{ settings.minimum_withdrawal or '10' }}" />
+						</div>
+
+						
+						<div class="mb-3" data-ref-section="percent_purchase">
+							<label class="form-label" for="referral_percentage">Процент вознаграждения пригласившему</label>
+							<div class="input-group with-suffix">
+                                <input class="form-control pill-md" type="number" id="referral_percentage" name="referral_percentage" value="{{ settings.referral_percentage or '10' }}" />
+                                <span class="input-group-text">%</span>
+                            </div>
+							<div class="form-text text-secondary">Начисляется рефереру от суммы каждой покупки приглашённого.</div>
+						</div>
+						
+						<div class="mb-3" data-ref-section="fixed_purchase">
+							<label class="form-label" for="fixed_referral_bonus_amount">Фиксированная сумма за покупку</label>
+							<div class="input-group with-suffix">
+                                <input class="form-control pill-md" type="number" step="0.01" id="fixed_referral_bonus_amount" name="fixed_referral_bonus_amount" value="{{ settings.fixed_referral_bonus_amount or '50' }}" />
+                                <span class="input-group-text">₽</span>
+                            </div>
+                            <div class="form-text text-secondary">Каждая покупка приглашённого начисляет рефереру фиксированную сумму.</div>
+                        </div>
+
+                        
+                        <div class="mb-3" data-ref-section="fixed_start_referrer">
+                            <label class="form-label" for="referral_on_start_referrer_amount">Бонус пригласившему при старте (RUB)</label>
+                            <div class="input-group with-suffix">
+                                <input class="form-control pill-md" type="number" step="0.01" id="referral_on_start_referrer_amount" name="referral_on_start_referrer_amount" value="{{ settings.referral_on_start_referrer_amount or '20' }}" />
+                                <span class="input-group-text">₽</span>
+                            </div>
+                            <div class="form-text text-secondary">Единоразово начисляется пригласившему, когда новый пользователь запускает бота по его реферальной ссылке.</div>
+                        </div>
+
+						
+						<input type="hidden" id="enable_fixed_referral_bonus" name="enable_fixed_referral_bonus" value="{% if settings.enable_fixed_referral_bonus == 'true' %}true{% else %}false{% endif %}" />
+
+						<div class="mb-3">
+							<label class="form-label" for="referral_discount">Скидка для нового пользователя на первую покупку (%)</label>
+							<input class="form-control pill-md" type="number" id="referral_discount" name="referral_discount" value="{{ settings.referral_discount or '5' }}" />
+						</div>
+					</div>
+				</div>
+			</section>
+			<section class="settings-section" id="trial">
+				<div class="card">
+					<div class="card-header"><h2 class="card-title">Настройки Пробного периода</h2></div>
+					<div class="card-body">
+						<div class="mb-3">
+							<input type="hidden" name="trial_enabled" value="false" />
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="trial_enabled" name="trial_enabled" value="true" {% if settings.trial_enabled == 'true' %}checked{% endif %}>
+								<label class="form-check-label" for="trial_enabled">Включить пробный период</label>
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="trial_duration_days">Длительность пробного периода (в днях)</label>
+							<input class="form-control" type="number" id="trial_duration_days" name="trial_duration_days" value="{{ settings.trial_duration_days or '3' }}" />
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="settings-section" id="payments">
+				<div class="card">
+					<div class="card-header"><h2 class="card-title">Настройки Платежных Систем</h2></div>
+					<div class="card-body">
+						<h3 class="h4">Настройка YooKassa</h3>
+						<div class="mb-3">
+							<label class="form-label" for="receipt_email">Почта для чеков</label>
+							<input class="form-control" type="text" id="receipt_email" name="receipt_email" value="{{ settings.receipt_email or '' }}" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="yookassa_shop_id">YooKassa Shop ID</label>
+							<input class="form-control" type="text" id="yookassa_shop_id" name="yookassa_shop_id" value="{{ settings.yookassa_shop_id or '' }}" />
+						</div>
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="yookassa_secret_key">YooKassa Secret Key</label>
+								<input class="form-control" type="password" id="yookassa_secret_key" name="yookassa_secret_key" value="{{ settings.yookassa_secret_key or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+						<div class="mb-3">
+							<input type="hidden" name="sbp_enabled" value="false" />
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="sbp_enabled" name="sbp_enabled" value="true" {% if settings.sbp_enabled == 'true' %}checked{% endif %}>
+								<label class="form-check-label" for="sbp_enabled">Включить оплату через СБП</label>
+							</div>
+						</div>
+
+						<h3 class="h4">Настройка CryptoBot</h3>
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="cryptobot_token">CryptoBot Token</label>
+								<input class="form-control" type="password" id="cryptobot_token" name="cryptobot_token" value="{{ settings.cryptobot_token or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+
+						<h3 class="h4">Настройка Heleket</h3>
+						<div class="mb-3">
+							<label class="form-label" for="heleket_merchant_id">Heleket Merchant ID</label>
+							<input class="form-control" type="text" id="heleket_merchant_id" name="heleket_merchant_id" value="{{ settings.heleket_merchant_id or '' }}" />
+						</div>
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="heleket_api_key">Heleket API Key</label>
+								<input class="form-control" type="password" id="heleket_api_key" name="heleket_api_key" value="{{ settings.heleket_api_key or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label" for="domain">Ваш домен (например, my-shop.com)</label>
+							<input class="form-control" type="text" id="domain" name="domain" value="{{ settings.domain or '' }}" />
+						</div>
+
+						<h3 class="h4">Настройка TonConnect</h3>
+						<div class="mb-3">
+							<label class="form-label" for="ton_wallet_address">Ton Wallet</label>
+							<input class="form-control" type="text" id="ton_wallet_address" name="ton_wallet_address" value="{{ settings.ton_wallet_address or '' }}" />
+						</div>
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="tonapi_key">TonAPI Key</label>
+								<input class="form-control" type="password" id="tonapi_key" name="tonapi_key" value="{{ settings.tonapi_key or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+
+						<h3 class="h4 mt-3">Настройка Telegram Stars</h3>
+						<div class="mb-3">
+							<input type="hidden" name="stars_enabled" value="false" />
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="stars_enabled" name="stars_enabled" value="true" {% if settings.stars_enabled == 'true' %}checked{% endif %}>
+								<label class="form-check-label" for="stars_enabled">Включить оплату Telegram Stars</label>
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="stars_per_rub">Коэффициент конвертации (⭐ за 1 RUB)</label>
+							<input class="form-control" type="number" step="0.01" id="stars_per_rub" name="stars_per_rub" value="{{ settings.stars_per_rub or '1' }}" />
+							<div class="form-text">Например, 1.0 означает 1 звезду за 1 RUB; 2.5 — 2.5 звезды за 1 RUB.</div>
+						</div>
+
+						<h3 class="h4 mt-3">Настройка YooMoney (кошелёк)</h3>
+						<div class="mb-3">
+							<input type="hidden" name="yoomoney_enabled" value="false" />
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="yoomoney_enabled" name="yoomoney_enabled" value="true" {% if settings.yoomoney_enabled == 'true' %}checked{% endif %}>
+								<label class="form-check-label" for="yoomoney_enabled">Включить YooMoney</label>
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label" for="yoomoney_wallet">Номер кошелька YooMoney</label>
+							<input class="form-control" type="text" id="yoomoney_wallet" name="yoomoney_wallet" value="{{ settings.yoomoney_wallet or '' }}" />
+						</div>
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="yoomoney_secret">Секрет HTTP-уведомлений</label>
+								<input class="form-control" type="password" id="yoomoney_secret" name="yoomoney_secret" value="{{ settings.yoomoney_secret or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+							<small class="form-text text-muted">Укажите этот секрет при настройке HTTP-уведомлений в кабинете YooMoney. URL: {{ request.url_root.rstrip('/') }}/yoomoney-webhook</small>
+						</div>
+
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="yoomoney_api_token">YooMoney API Token (OAuth access_token)</label>
+								<input class="form-control" type="password" id="yoomoney_api_token" name="yoomoney_api_token" value="{{ settings.yoomoney_api_token or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+							<small class="form-text text-muted">Используется для проверки account-info / operation-history. Можно получить через OAuth ниже.</small>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label" for="yoomoney_client_id">YooMoney client_id (для OAuth)</label>
+							<input class="form-control" type="text" id="yoomoney_client_id" name="yoomoney_client_id" value="{{ settings.yoomoney_client_id or '' }}" />
+						</div>
+						<div class="mb-3 password-wrapper">
+							<label class="form-label" for="yoomoney_client_secret">YooMoney client_secret (если требуется)</label>
+								<input class="form-control" type="password" id="yoomoney_client_secret" name="yoomoney_client_secret" value="{{ settings.yoomoney_client_secret or '' }}" />
+							<button type="button" class="toggle-password" aria-label="Показать пароль">👁️</button>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="yoomoney_redirect_uri">Redirect URI (для OAuth)</label>
+							<input class="form-control" type="url" id="yoomoney_redirect_uri" name="yoomoney_redirect_uri" value="{{ settings.yoomoney_redirect_uri or '' }}" placeholder="https://example.com/yoomoney/callback" />
+							<small class="form-text text-muted">Если не заполнено — будет использован URL панели: {{ request.url_root.rstrip('/') }}/yoomoney/callback</small>
+						</div>
+						<div class="mb-3 d-flex flex-wrap gap-2">
+							<a class="btn btn-primary" href="{{ url_for('yoomoney_connect_route') }}">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+									<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+								</svg>
+								Подключить YooMoney (OAuth)
+							</a>
+							<button type="button" class="btn btn-outline-secondary" onclick="showTokenCheckNotification()">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+									<path d="M9 12l2 2 4-4"/>
+									<circle cx="12" cy="12" r="10"/>
+								</svg>
+								Проверить токен YooMoney
+							</button>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="settings-section" id="content">
+				<div class="card">
+					<div class="card-header"><h2 class="card-title">Настройки Контента</h2></div>
+					<div class="card-body">
+						<div class="mb-3">
+							<label class="form-label" for="about_text">Текст "О проекте"</label>
+							<textarea class="form-control" id="about_text" name="about_text" rows="3">{{ settings.about_text or "" }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="support_text">Текст в разделе "Поддержка"</label>
+							<textarea class="form-control" id="support_text" name="support_text" rows="3">{{ settings.support_text or "" }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="main_menu_text">Текст главного меню</label>
+							<textarea class="form-control" id="main_menu_text" name="main_menu_text" rows="3" placeholder="🏠 &lt;b&gt;Главное меню&lt;/b&gt;&#10;&#10;Выберите действие:">{{ settings.main_menu_text or "" }}</textarea>
+							<div class="form-text text-secondary">Поддерживается HTML‑разметка Telegram. Оставьте пустым для текста по умолчанию.</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="howto_intro_text">Инструкции: вступительный текст (выбор платформы)</label>
+							<textarea class="form-control" id="howto_intro_text" name="howto_intro_text" rows="3" placeholder="Выберите вашу платформу для инструкции по подключению VLESS:">{{ settings.howto_intro_text or "" }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="howto_android_text">Инструкция для Android</label>
+							<textarea class="form-control" id="howto_android_text" name="howto_android_text" rows="8">{{ settings.howto_android_text or "" }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="howto_ios_text">Инструкция для iOS</label>
+							<textarea class="form-control" id="howto_ios_text" name="howto_ios_text" rows="8">{{ settings.howto_ios_text or "" }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="howto_windows_text">Инструкция для Windows</label>
+							<textarea class="form-control" id="howto_windows_text" name="howto_windows_text" rows="10">{{ settings.howto_windows_text or "" }}</textarea>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="howto_linux_text">Инструкция для Linux</label>
+							<textarea class="form-control" id="howto_linux_text" name="howto_linux_text" rows="10">{{ settings.howto_linux_text or "" }}</textarea>
+						</div>
+						<div class="hr-text">Тексты кнопок (главное меню)</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_trial_text">Кнопка: «Попробовать бесплатно»</label>
+							<input class="form-control" type="text" id="btn_trial_text" name="btn_trial_text" value="{{ settings.btn_trial_text or '' }}" placeholder="🎁 Попробовать бесплатно" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_profile_text">Кнопка: «Мой профиль»</label>
+							<input class="form-control" type="text" id="btn_profile_text" name="btn_profile_text" value="{{ settings.btn_profile_text or '' }}" placeholder="👤 Мой профиль" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_my_keys_text">Кнопка: «Мои ключи» (без счётчика)</label>
+							<input class="form-control" type="text" id="btn_my_keys_text" name="btn_my_keys_text" value="{{ settings.btn_my_keys_text or '' }}" placeholder="🔑 Мои ключи" />
+							<div class="form-text text-secondary">Счётчик (например, «(3)») добавляется автоматически.</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_buy_key_text">Кнопка: «Купить ключ»</label>
+							<input class="form-control" type="text" id="btn_buy_key_text" name="btn_buy_key_text" value="{{ settings.btn_buy_key_text or '' }}" placeholder="🛒 Купить ключ" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_topup_text">Кнопка: «Пополнить баланс»</label>
+							<input class="form-control" type="text" id="btn_topup_text" name="btn_topup_text" value="{{ settings.btn_topup_text or '' }}" placeholder="💳 Пополнить баланс" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_referral_text">Кнопка: «Реферальная программа»</label>
+							<input class="form-control" type="text" id="btn_referral_text" name="btn_referral_text" value="{{ settings.btn_referral_text or '' }}" placeholder="🤝 Реферальная программа" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_support_text">Кнопка: «Поддержка»</label>
+							<input class="form-control" type="text" id="btn_support_text" name="btn_support_text" value="{{ settings.btn_support_text or '' }}" placeholder="🆘 Поддержка" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_about_text">Кнопка: «О проекте»</label>
+							<input class="form-control" type="text" id="btn_about_text" name="btn_about_text" value="{{ settings.btn_about_text or '' }}" placeholder="ℹ️ О проекте" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_speed_text">Кнопка: «Скорость»</label>
+							<input class="form-control" type="text" id="btn_speed_text" name="btn_speed_text" value="{{ settings.btn_speed_text or '' }}" placeholder="⚡ Скорость" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_howto_text">Кнопка: «Как использовать»</label>
+							<input class="form-control" type="text" id="btn_howto_text" name="btn_howto_text" value="{{ settings.btn_howto_text or '' }}" placeholder="❓ Как использовать" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_admin_text">Кнопка: «Админка»</label>
+							<input class="form-control" type="text" id="btn_admin_text" name="btn_admin_text" value="{{ settings.btn_admin_text or '' }}" placeholder="⚙️ Админка" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="btn_back_to_menu_text">Кнопка: «Назад в меню»</label>
+							<input class="form-control" type="text" id="btn_back_to_menu_text" name="btn_back_to_menu_text" value="{{ settings.btn_back_to_menu_text or '' }}" placeholder="⬅️ Назад в меню" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="terms_url">URL "Условия использования"</label>
+							<input class="form-control" type="url" id="terms_url" name="terms_url" value="{{ settings.terms_url or '' }}" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="privacy_url">URL "Политика конфиденциальности"</label>
+							<input class="form-control" type="url" id="privacy_url" name="privacy_url" value="{{ settings.privacy_url or '' }}" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="support_user">URL поддержки (напр. https://t.me/RemnawaveSupport)</label>
+							<input class="form-control" type="text" id="support_user" name="support_user" value="{{ settings.support_user or '' }}" />
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="channel_url">URL Telegram-канала (напр. https://t.me/tweopi)</label>
+							<input class="form-control" type="url" id="channel_url" name="channel_url" value="{{ settings.channel_url or '' }}" />
+						</div>
+						<div class="mb-3">
+							<input type="hidden" name="force_subscription" value="false" />
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="force_subscription" name="force_subscription" value="true" {% if settings.force_subscription == 'true' %}checked{% endif %}>
+								<label class="form-check-label" for="force_subscription">Требовать обязательную подписку на канал</label>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<input type="hidden" id="settings-next-hash" name="next_hash" />
+			<button type="submit" class="btn btn-primary">
+				Сохранить все настройки
+			</button>
+		        </form>
+    </div>
+</div>
+
+<script>
+  // Перед сохранением запоминаем текущую вкладку
+  (function(){
+    const form = document.querySelector('form[action*="/settings"]');
+    if (!form) return;
+    const hidden = form.querySelector('#settings-next-hash');
+    form.addEventListener('submit', function(e){
+      // DO NOT prevent default here - let it bubble to the main AJAX handler
+      // Just update the hash field
+      let hash = location.hash || '';
+      // если hash пуст, пробуем взять активную вкладку
+      if (!hash){
+        const active = document.querySelector('.nav-tab.active');
+        if (active && active.getAttribute('data-section')) hash = '#' + active.getAttribute('data-section');
+      }
+      if (!hash) hash = '#panel';
+      if (hidden) hidden.value = hash;
+    }, true); // use capture phase to run before the main handler
+  })();
+</script>
+
+<script>
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.plan-edit-toggle');
+    if (!btn) return;
+    const targetSel = btn.getAttribute('data-target');
+    if (!targetSel) return;
+    const panel = document.querySelector(targetSel);
+    if (!panel) return;
+
+    const hostSection = btn.closest('.plans-section');
+    if (hostSection) {
+      // Close other open panels in this host section
+      hostSection.querySelectorAll('.plan-edit.collapse.show').forEach(other => {
+        if (other !== panel) {
+          const otherBtn = hostSection.querySelector(`.plan-edit-toggle[data-target="#${other.id}"]`);
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          other.style.maxHeight = other.scrollHeight + 'px';
+          requestAnimationFrame(() => {
+            other.style.maxHeight = '0px';
+            setTimeout(() => { other.classList.remove('show'); }, 220);
+          });
+        }
+      });
+    }
+
+    const isOpen = panel.classList.contains('show');
+    if (!isOpen) {
+      // Open with auto-height
+      panel.classList.add('show');
+      panel.style.maxHeight = panel.scrollHeight + 'px';
+      setTimeout(() => { panel.style.maxHeight = 'none'; }, 230);
+      btn.setAttribute('aria-expanded', 'true');
+    } else {
+      // Close with height animation
+      panel.style.maxHeight = panel.scrollHeight + 'px';
+      requestAnimationFrame(() => {
+        panel.style.maxHeight = '0px';
+        setTimeout(() => { panel.classList.remove('show'); }, 220);
+      });
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>
+
+<script>
+// Toggle password visibility
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleButtons = document.querySelectorAll('.toggle-password');
+    
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const input = this.parentElement.querySelector('input[type="password"], input[type="text"]');
+            if (input) {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    this.textContent = '🙈';
+                } else {
+                    input.type = 'password';
+                    this.textContent = '👁️';
+                }
+            }
+        });
+    });
+});
+</script>
+
+<script>
+// Notification System
+function showTokenCheckNotification() {
+    showNotification('Проверка токена YooMoney...', 'info', 0); // Не закрывать автоматически
+    
+    // Отправляем AJAX запрос
+    fetch('{{ url_for("yoomoney_check_route") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Закрываем предыдущее уведомление
+        const container = document.getElementById('notification-container');
+        const existingNotification = container.querySelector('.notification');
+        if (existingNotification) {
+            closeNotification(existingNotification.querySelector('.notification-close'));
+        }
+        
+        // Показываем результат
+        showNotification(data.message, data.type, 8000);
+    })
+    .catch(error => {
+        // Закрываем предыдущее уведомление
+        const container = document.getElementById('notification-container');
+        const existingNotification = container.querySelector('.notification');
+        if (existingNotification) {
+            closeNotification(existingNotification.querySelector('.notification-close'));
+        }
+        
+        // Показываем ошибку
+        showNotification('Ошибка при проверке токена: ' + error.message, 'error', 8000);
+    });
+}
+
+function showNotification(message, type = 'info', duration = 5000) {
+    // Prefer global unified notifier (positions top-right)
+    if (window && typeof window.showNotification === 'function' && window.showNotification !== showNotification) {
+        return window.showNotification(message, type, duration);
+    }
+
+    // Fallback: use local container (also styled top-right)
+    const container = document.getElementById('notification-container') || document.getElementById('notificationContainer');
+    if (!container) return;
+
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+
+    const icon = getNotificationIcon(type);
+    const color = getNotificationColor(type);
+
+    notification.innerHTML = `
+        <div class="notification-content">
+            <div class="notification-icon" style="color: ${color}">
+                ${icon}
+            </div>
+            <div class="notification-message">${message}</div>
+            <button class="notification-close" onclick="closeNotification(this)">×</button>
+        </div>
+    `;
+
+    container.appendChild(notification);
+
+    setTimeout(() => { notification.classList.add('show'); }, 100);
+    if (duration > 0) setTimeout(() => { closeNotification(notification.querySelector('.notification-close')); }, duration);
+}
+
+function closeNotification(closeBtn) {
+    const notification = closeBtn.closest('.notification');
+    if (notification) {
+        notification.classList.add('hide');
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 300);
+    }
+}
+
+function getNotificationIcon(type) {
+    const icons = {
+        success: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>',
+        error: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        warning: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        info: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+    return icons[type] || icons.info;
+}
+
+function getNotificationColor(type) {
+    const colors = {
+        success: '#22c55e',
+        error: '#ef4444',
+        warning: '#f59e0b',
+        info: '#3b82f6'
+    };
+    return colors[type] || colors.info;
+}
+</script>
+
+<style>
+/* Settings Page Styles (scoped to settings only) */
+.settings-container .status-indicator {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-xl);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    min-height: 80px;
+}
+
+.settings-container .status-indicator.success {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+.settings-container .status-indicator.warning {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+}
+
+.settings-container .status-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.settings-container .status-content {
+    flex: 1;
+}
+
+.settings-container .status-title {
+    margin: 0 0 var(--space-xs) 0;
+    font-size: 1.1rem;
+    font-weight: var(--font-bold);
+}
+
+.status-description {
+    margin: 0 0 var(--space-sm) 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.status-details {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.status-item {
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+}
+
+.status-item.success {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+}
+
+.status-item.error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+/* Settings Navigation */
+.settings-nav {
+    margin-bottom: var(--space-xl);
+}
+
+.settings-container .nav-tabs {
+    display: flex;
+    gap: var(--space-xs);
+    overflow-x: auto;
+    padding: var(--space-sm);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.settings-container .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    white-space: nowrap;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+}
+
+.settings-container .nav-tab:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.settings-container .nav-tab.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Settings Sections */
+.settings-section {
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.settings-section h3 {
+    margin: 0 0 var(--space-lg) 0;
+    font-size: 1.3rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.settings-section h4 {
+    margin: var(--space-lg) 0 var(--space-md) 0;
+    font-size: 1.1rem;
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: var(--space-lg);
+}
+
+.form-label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.form-check-input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+}
+
+.form-check-label {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+/* Password Wrapper */
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .toggle-password {
+    position: absolute;
+    right: var(--space-sm);
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.password-wrapper .toggle-password:hover {
+    color: var(--text-primary);
+    background: rgba(var(--primary-color-rgb), 0.1);
+}
+
+.password-wrapper input[type="password"],
+.password-wrapper input[type="text"] {
+    padding-right: 40px;
+}
+
+/* Plan Management */
+.plan-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-sm);
+}
+
+.plan-label {
+    min-width: 200px;
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+}
+
+.plan-input {
+    flex: 1;
+    max-width: 120px;
+}
+
+.plan-actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+/* Host Management */
+.host-section {
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.host-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    backdrop-filter: blur(20px);
+    transition: all var(--transition-fast);
+}
+
+.host-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(var(--primary-color-rgb), 0.1);
+}
+
+.host-card h3 {
+    margin: 0 0 var(--space-md) 0;
+    font-size: 1.2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+}
+
+.host-card h4 {
+    margin: 0 0 var(--space-md) 0;
+    font-size: 1.1rem;
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+}
+
+.host-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+}
+
+.host-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+}
+
+.host-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+/* Collapse Animation */
+.collapse {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 220ms ease, opacity 220ms ease;
+}
+
+.collapse.show {
+    opacity: 1;
+    max-height: 1000px;
+}
+
+/* Buttons (scoped to settings only) */
+.settings-container .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.settings-container .btn-primary {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.settings-container .btn-primary:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+    color: white;
+    text-decoration: none;
+}
+
+.settings-container .btn-secondary {
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    border-color: var(--glass-border);
+}
+
+.settings-container .btn-secondary:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.settings-container .btn-danger {
+    background: #ef4444;
+    color: white;
+    border-color: #ef4444;
+}
+
+.settings-container .btn-danger:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: white;
+    text-decoration: none;
+}
+
+.settings-container .btn-sm {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.8rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .settings-container .status-indicator {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .settings-container .status-details {
+        justify-content: center;
+    }
+    
+    .nav-tabs {
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+    
+    .nav-tab {
+        justify-content: center;
+    }
+}
+
+/* Enhanced Settings Styles */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+}
+
+.header-content h1 {
+    font-size: 2rem;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0 0 var(--space-xs) 0;
+}
+
+.header-content p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.header-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    border-radius: var(--radius-full);
+    color: #22c55e;
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+    
+    .nav-tabs {
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+    }
+    
+    .nav-tab {
+        flex: 1;
+        min-width: 120px;
+        justify-content: center;
+    }
+    
+    .settings-content {
+        padding: var(--space-lg);
+    }
+    
+    .status-details {
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+    
+    .plan-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .plan-label {
+        min-width: auto;
+        margin-bottom: var(--space-sm);
+    }
+    
+    .host-header {
+        flex-direction: column;
+        gap: var(--space-md);
+        align-items: stretch;
+    }
+    
+    .host-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-tab {
+        padding: var(--space-xs) var(--space-sm);
+        font-size: 0.8rem;
+    }
+    
+    .nav-tab .nav-text {
+        display: none;
+    }
+    
+    .nav-tab .nav-icon {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+/* Notification System */
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+    pointer-events: none;
+}
+
+.notification {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transform: translateX(100%);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: auto;
+    overflow: hidden;
+}
+
+.notification.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.notification.hide {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.notification-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    position: relative;
+}
+
+.notification-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+.notification-message {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+.notification-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.notification-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+/* Notification Types */
+.notification-success {
+    border-left: 4px solid #22c55e;
+}
+
+.notification-error {
+    border-left: 4px solid #ef4444;
+}
+
+.notification-warning {
+    border-left: 4px solid #f59e0b;
+}
+
+.notification-info {
+    border-left: 4px solid #3b82f6;
+}
+
+/* Animation for notification icon */
+.notification-icon svg {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+/* Responsive notifications */
+@media (max-width: 768px) {
+    .notification-container {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+    
+    .notification {
+        transform: translateY(-100%);
+    }
+    
+    .notification.show {
+        transform: translateY(0);
+    }
+    
+    .notification.hide {
+        transform: translateY(-100%);
+    }
+}
+
+/* Backup Section Styles */
+.backup-section {
+    margin: var(--space-xl) 0;
+}
+
+.backup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.backup-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    transition: all var(--transition-fast);
+}
+
+.backup-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 32px rgba(var(--primary-color-rgb), 0.1);
+    transform: translateY(-2px);
+}
+
+.backup-card-header {
+    padding: var(--space-lg);
+    background: linear-gradient(135deg, rgba(var(--primary-color-rgb), 0.1) 0%, rgba(var(--primary-color-rgb), 0.05) 100%);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.backup-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+}
+
+.backup-card-body {
+    padding: var(--space-lg);
+}
+
+.backup-description {
+    margin: 0 0 var(--space-md) 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.backup-btn {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    font-weight: var(--font-medium);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+
+.backup-restore-section {
+    margin-bottom: var(--space-lg);
+}
+
+.backup-select-container {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.backup-date-badge {
+    display: flex;
+    align-items: center;
+    padding: var(--space-xs) var(--space-sm);
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border: 1px solid rgba(var(--primary-color-rgb), 0.2);
+    border-radius: var(--radius-md);
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    white-space: nowrap;
+    min-width: 80px;
+    justify-content: center;
+}
+
+.backup-upload-section {
+    margin-bottom: var(--space-lg);
+}
+
+.upload-divider {
+    position: relative;
+    text-align: center;
+    margin: var(--space-lg) 0;
+}
+
+.upload-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--glass-border);
+}
+
+.divider-text {
+    background: var(--bg-primary);
+    padding: 0 var(--space-md);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: var(--font-medium);
+    position: relative;
+    z-index: 1;
+}
+
+.file-upload-container {
+    margin-top: var(--space-sm);
+}
+
+.file-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: all var(--transition-fast);
+}
+
+.file-input-wrapper:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+}
+
+.file-pick-btn {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    padding: var(--space-sm) var(--space-md);
+    font-weight: var(--font-medium);
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.file-pick-btn:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    color: var(--primary-color);
+}
+
+.file-name-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    padding: var(--space-sm) var(--space-md);
+    font-size: 0.9rem;
+}
+
+.file-name-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.backup-actions {
+    margin-bottom: var(--space-lg);
+}
+
+.restore-btn {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    font-weight: var(--font-semibold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+
+.backup-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: var(--radius-md);
+    color: #f59e0b;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.form-help {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-xs);
+    line-height: 1.4;
+}
+
+/* Modern Select for Backup */
+.modern-select {
+    position: relative;
+    flex: 1;
+}
+
+.modern-select-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.modern-select-toggle:hover {
+    border-color: var(--primary-color);
+    background: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.modern-select.open .modern-select-toggle {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+}
+
+.select-text {
+    flex: 1;
+    text-align: left;
+}
+
+.select-arrow {
+    transition: transform var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.modern-select.open .select-arrow {
+    transform: rotate(180deg);
+}
+
+.modern-select-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: var(--bg-primary);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 4px;
+    display: none;
+}
+
+.modern-select.open .modern-select-menu {
+    display: block;
+}
+
+.modern-select select {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+.modern-select-item {
+    padding: var(--space-sm) var(--space-md);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.modern-select-item:last-child {
+    border-bottom: none;
+}
+
+.modern-select-item:hover {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    color: var(--primary-color);
+}
+
+.modern-select-item.is-active {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* Responsive for Backup */
+@media (max-width: 768px) {
+    .backup-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+    }
+    
+    .backup-select-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-sm);
+    }
+    
+    .backup-date-badge {
+        text-align: center;
+        min-width: auto;
+    }
+}
+</style>
+
+<script>
+// Settings Tabs Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const sections = document.querySelectorAll('.settings-section');
+    
+    // Show dashboard/panel section by default
+    const defaultSection = document.getElementById('panel') || sections[0];
+    if (defaultSection) defaultSection.classList.add('active');
+    
+    // Handle tab clicks
+    navTabs.forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const targetSection = this.getAttribute('data-section');
+            const targetElement = document.getElementById(targetSection);
+            
+            if (!targetElement) return;
+            
+            // Remove active class from all tabs and sections
+            navTabs.forEach(t => t.classList.remove('active'));
+            sections.forEach(s => {
+                s.classList.remove('active');
+                s.classList.add('slide-out');
+            });
+            
+            // Add active class to clicked tab
+            this.classList.add('active');
+            
+            // Show target section with animation
+            setTimeout(() => {
+                sections.forEach(s => {
+                    s.classList.remove('slide-out');
+                    s.style.display = 'none';
+                });
+                
+                targetElement.style.display = 'block';
+                setTimeout(() => {
+                    targetElement.classList.add('active');
+                }, 10);
+            }, 300);
+        });
+    });
+    
+    // Handle URL hash for direct navigation
+    const hash = window.location.hash;
+    if (hash) {
+        const targetTab = document.querySelector(`[data-section="${hash.substring(1)}"]`);
+        if (targetTab) {
+            targetTab.click();
+        }
+    }
+    
+    // Update URL hash when tab changes
+    navTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const section = this.getAttribute('data-section');
+            history.replaceState(null, null, `#${section}`);
+        });
+    });
+    
+    // Backup selection functionality
+    initBackupSelection();
+    
+    // File picker functionality
+    initFilePicker();
+  });
+  
+  function initBackupSelection() {
+    const select = document.getElementById('existing_backup');
+    const toggle = document.getElementById('existing_backup_toggle');
+    const menu = document.getElementById('existing_backup_menu');
+    const dateBadge = document.getElementById('backup-date');
+    const selectContainer = document.querySelector('.modern-select[data-target="existing_backup"]');
+    
+    if (!select || !toggle || !menu || !dateBadge || !selectContainer) return;
+    
+    // Build menu items
+    function buildMenu() {
+      menu.innerHTML = '';
+      const options = Array.from(select.options);
+      
+      options.forEach(option => {
+        const item = document.createElement('div');
+        item.className = 'modern-select-item' + (option.selected ? ' is-active' : '');
+        item.dataset.value = option.value;
+        item.textContent = option.textContent;
+        item.addEventListener('click', () => {
+          select.value = option.value;
+          // Update visual state
+          menu.querySelectorAll('.modern-select-item').forEach(n => n.classList.remove('is-active'));
+          item.classList.add('is-active');
+          // Update toggle text
+          toggle.querySelector('.select-text').textContent = option.textContent;
+          closeMenu();
+          // Update date badge
+          updateDateBadge(option);
+          // Fire change event
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        menu.appendChild(item);
+      });
+      
+      // Set initial toggle text
+      const selectedOption = options.find(o => o.selected && o.value) || options.find(o => o.value) || options[0];
+      toggle.querySelector('.select-text').textContent = selectedOption.textContent;
+      updateDateBadge(selectedOption);
+    }
+    
+    function updateDateBadge(option) {
+      const raw = option && option.getAttribute ? (option.getAttribute('data-mtime') || option.getAttribute('data-mtime_ts')) : null;
+      const epoch = raw ? Number(raw) : NaN;
+      if (!Number.isFinite(epoch) || epoch <= 0) {
+        dateBadge.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          —
+        `;
+        return;
+      }
+      try {
+        const date = new Date(epoch * 1000);
+        if (isNaN(date.getTime())) throw new Error('invalid');
+        const formattedDate = date.toLocaleString('ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        dateBadge.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          ${formattedDate}
+        `;
+      } catch (e) {
+        dateBadge.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          —
+        `;
+      }
+    }
+    
+    function openMenu() {
+      selectContainer.classList.add('open');
+      menu.style.display = 'block';
+    }
+    
+    function closeMenu() {
+      selectContainer.classList.remove('open');
+      menu.style.display = 'none';
+    }
+    
+    // Toggle menu on click
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (selectContainer.classList.contains('open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!selectContainer.contains(e.target)) {
+        closeMenu();
+      }
+    });
+    
+    // Close menu on escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMenu();
+      }
+    });
+    
+    // Initialize
+    buildMenu();
+  }
+
+  // Intercept ALL forms on this page to show top-right notifications and preserve active tab
+  document.addEventListener('DOMContentLoaded', function() {
+    const getActiveSection = () => (document.querySelector('.settings-nav .nav-tab.active')?.getAttribute('data-section')) || (window.location.hash ? window.location.hash.substring(1) : 'panel');
+
+    // Function to switch to a specific tab
+    const switchToTab = (sectionId) => {
+      // Find the tab button
+      const tabButton = document.querySelector(`.nav-tab[data-section="${sectionId}"]`);
+      if (!tabButton) return false;
+      
+      // Simulate click to switch tabs
+      tabButton.click();
+      return true;
+    };
+
+    // Function to check for invalid fields and switch to their tab
+    const handleInvalidFields = (form) => {
+      // Find the first invalid field
+      const invalidField = form.querySelector(':invalid');
+      if (!invalidField) return true; // All valid
+      
+      // Find which section this field belongs to
+      const section = invalidField.closest('.settings-section');
+      if (section && section.id) {
+        console.log('Invalid field found in section:', section.id);
+        switchToTab(section.id);
+        
+        // Focus the invalid field after a short delay (to allow tab switch)
+        setTimeout(() => {
+          invalidField.focus();
+          invalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+        
+        // Show notification
+        if (typeof showNotification === 'function') {
+          const fieldLabel = invalidField.previousElementSibling?.textContent || invalidField.name || 'Поле';
+          showNotification(`Заполните обязательное поле: ${fieldLabel}`, 'warning', 5000);
+        }
+        
+        return false; // Has invalid fields
+      }
+      
+      return true; // No invalid fields or field not in a section
+    };
+
+    // Add invalid event handler for all required fields in settings form
+    const settingsForm = document.querySelector('form[action*="/settings"]');
+    if (settingsForm) {
+      settingsForm.querySelectorAll('[required]').forEach(field => {
+        field.addEventListener('invalid', (e) => {
+          e.preventDefault();
+          
+          // Find which section this field belongs to
+          const section = field.closest('.settings-section');
+          if (section && section.id) {
+            console.log('Invalid event for field:', field.name, 'in section:', section.id);
+            switchToTab(section.id);
+            
+            // Focus the field after a short delay
+            setTimeout(() => {
+              field.focus();
+              field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+          }
+        });
+      });
+    }
+
+    Array.from(document.querySelectorAll('form')).forEach(form => {
+      // Skip special forms
+      if (form.id === 'restore-db-form') return;
+      // Skip login page forms if present
+      if (form.closest('.login-container')) return;
+
+      form.addEventListener('submit', async (e) => {
+        try {
+          // Check if this is a file download action (backup download)
+          const submitter = e.submitter;
+          const action = submitter?.getAttribute('formaction') || form.getAttribute('action') || window.location.href;
+          
+          // Allow normal form submission for file downloads (backup)
+          if (action && action.includes('/admin/db/backup')) {
+            // Don't prevent default, let the browser handle file download
+            return;
+          }
+          
+          // Respect data-confirm if present
+          const confirmMsg = form.getAttribute('data-confirm');
+          if (confirmMsg && !window.confirm(confirmMsg)) {
+            e.preventDefault();
+            return;
+          }
+
+          // Check for invalid fields (HTML5 validation)
+          if (!form.checkValidity()) {
+            e.preventDefault();
+            
+            // Handle invalid fields - switch to the tab with the first invalid field
+            if (!handleInvalidFields(form)) {
+              return; // Stop here if we found and handled invalid fields
+            }
+            
+            // If we couldn't handle it, let the browser show the default validation
+            return;
+          }
+
+          e.preventDefault();
+          const currentSection = getActiveSection();
+          const method = (submitter?.getAttribute('formmethod') || form.getAttribute('method') || 'POST').toUpperCase();
+          const fd = new FormData(form);
+          
+          // Debug log for main settings form
+          if (action.includes('/settings') && action.split('/').pop() === 'settings') {
+            console.log('📝 Settings form submission detected');
+            console.log('  Action:', action);
+            console.log('  Method:', method);
+          }
+          
+          // Ensure all referral fields are included, even if in hidden sections
+          if (action.includes('settings')) {
+            // List of critical referral fields that must be included
+            const referralFieldIds = [
+              'referral_reward_type',
+              'minimum_withdrawal',
+              'referral_percentage',
+              'fixed_referral_bonus_amount',
+              'referral_on_start_referrer_amount',
+              'referral_discount'
+            ];
+            
+            referralFieldIds.forEach(fieldId => {
+              const input = form.querySelector(`#${fieldId}`);
+              if (input && !input.hasAttribute('disabled')) {
+                // Force add/update the field in FormData (even if empty)
+                fd.set(input.name, input.value || '');
+              }
+            });
+          }
+          
+          const csrf = form.querySelector('input[name="csrf_token"]')?.value;
+          
+          // Debug: log FormData contents
+          if (action.includes('settings')) {
+            console.log('=== FormData contents (referral fields) ===');
+            const referralFields = ['enable_referrals', 'referral_reward_type', 'minimum_withdrawal', 
+                                   'referral_percentage', 'fixed_referral_bonus_amount', 
+                                   'referral_on_start_referrer_amount', 'referral_discount'];
+            referralFields.forEach(field => {
+              const value = fd.get(field);
+              console.log(`  ${field}: ${value}`);
+            });
+            console.log('==========================================');
+          }
+
+          if (typeof showNotification === 'function') {
+            showNotification('Сохраняю…', 'info', 1200);
+          }
+
+          const headers = {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          };
+          if (csrf) headers['X-CSRFToken'] = csrf;
+
+          const resp = await fetch(action, {
+            method,
+            body: fd,
+            headers,
+            credentials: 'same-origin',
+            redirect: 'follow'
+          });
+
+          // Try JSON first
+          let data = null;
+          try { data = await resp.json(); } catch(_) {}
+          if (data && (data.ok !== undefined || data.success !== undefined || data.message)) {
+            const ok = (data.ok === true) || (data.success === true) || resp.ok;
+            const msg = data.message || (ok ? 'Сохранено' : 'Ошибка сохранения');
+            if (typeof showNotification === 'function') showNotification(msg, ok ? 'success' : 'error', 4000);
+            return; // no reload needed
+          }
+
+          // If server redirected (HTML), keep section via hash and reload
+          if (resp.redirected) {
+            const url = resp.url + (currentSection ? `#${currentSection}` : '');
+            if (typeof showNotification === 'function') showNotification('Сохранено', 'success', 2000);
+            window.location.href = url;
+            return;
+          }
+
+          // Generic fallback
+          if (typeof showNotification === 'function') {
+            showNotification(resp.ok ? 'Сохранено' : 'Не удалось сохранить', resp.ok ? 'success' : 'error', 4000);
+          }
+        } catch (err) {
+          if (typeof showNotification === 'function') {
+            showNotification('Ошибка: ' + err.message, 'error', 6000);
+          }
+        }
+      });
+    });
+  });
+  
+  function initFilePicker() {
+    const pickButton = document.getElementById('btn-pick-file');
+    const fileInput = document.getElementById('db_file');
+    const fileNameDisplay = document.getElementById('picked-file-name');
+    
+    if (!pickButton || !fileInput || !fileNameDisplay) return;
+    
+    // Click on button triggers file input
+    pickButton.addEventListener('click', () => {
+      fileInput.click();
+    });
+    
+    // Handle file selection
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        fileNameDisplay.value = file.name;
+        fileNameDisplay.style.color = 'var(--text-primary)';
+      } else {
+        fileNameDisplay.value = 'Файл не выбран';
+        fileNameDisplay.style.color = 'var(--text-secondary)';
+      }
+    });
+  }
+
+  // AJAX restore with notifications
+  document.addEventListener('DOMContentLoaded', function() {
+    const restoreBtn = document.getElementById('btn-restore-db');
+    if (!restoreBtn) return;
+    restoreBtn.addEventListener('click', async function() {
+      const url = restoreBtn.getAttribute('data-action-url');
+      const existingSel = document.getElementById('existing_backup');
+      const fileInput = document.getElementById('db_file');
+      const formData = new FormData();
+
+      const existingVal = existingSel ? (existingSel.value || '') : '';
+      if (existingVal) {
+        formData.append('existing_backup', existingVal);
+      } else if (fileInput && fileInput.files && fileInput.files[0]) {
+        formData.append('db_file', fileInput.files[0]);
+      } else {
+        if (typeof showNotification === 'function') {
+          showNotification('Выберите архив из списка или загрузите файл', 'warning', 6000);
+        }
+        return;
+      }
+
+      if (typeof showNotification === 'function') {
+        showNotification('Восстановление базы началось...', 'info', 0);
+      }
+
+      try {
+        const csrfInput = document.querySelector('input[name="csrf_token"]');
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: csrfInput ? { 'X-CSRFToken': csrfInput.value } : {},
+          body: formData
+        });
+
+        // Сервер сейчас редиректит с flash; проверим успешность по статусу
+        if (resp.redirected) {
+          // Закрыть предыдущее уведомление
+          if (typeof closeNotification === 'function') {
+            const container = document.getElementById('notification-container') || document.getElementById('notificationContainer');
+            const n = container && container.querySelector('.notification');
+            if (n) closeNotification(n.querySelector('.notification-close'));
+          }
+          if (typeof showNotification === 'function') {
+            showNotification('Операция выполнена. Обновляю данные...', 'success', 4000);
+          }
+          window.location.href = resp.url; // следуем редиректу
+          return;
+        }
+
+        // Пытаемся прочитать JSON, если сервер начнет его возвращать
+        let data = null;
+        try { data = await resp.json(); } catch (e) {}
+
+        // Закрыть предыдущее уведомление
+        if (typeof closeNotification === 'function') {
+          const container = document.getElementById('notification-container') || document.getElementById('notificationContainer');
+          const n = container && container.querySelector('.notification');
+          if (n) closeNotification(n.querySelector('.notification-close'));
+        }
+
+        if (data && data.message) {
+          if (typeof showNotification === 'function') {
+            showNotification(data.message, data.success ? 'success' : (data.type || 'error'), 6000);
+          }
+        } else {
+          if (typeof showNotification === 'function') {
+            showNotification('Восстановление завершено. Проверьте состояние базы.', 'success', 6000);
+          }
+        }
+      } catch (err) {
+        if (typeof closeNotification === 'function') {
+          const container = document.getElementById('notification-container') || document.getElementById('notificationContainer');
+          const n = container && container.querySelector('.notification');
+          if (n) closeNotification(n.querySelector('.notification-close'));
+        }
+        if (typeof showNotification === 'function') {
+          showNotification('Ошибка при восстановлении: ' + err.message, 'error', 8000);
+        }
+      }
+    });
+  });
+</script>
+
+<script>
+// Initialize soft-select components
+document.addEventListener('DOMContentLoaded', function() {
+  const softSelects = document.querySelectorAll('.soft-select');
+  
+  softSelects.forEach(container => {
+    const targetId = container.getAttribute('data-target');
+    if (!targetId) return;
+    
+    const select = container.querySelector(`select#${targetId}`);
+    const toggle = container.querySelector('.soft-select-toggle');
+    const menu = container.querySelector('.soft-select-menu');
+    
+    if (!select || !toggle || !menu) return;
+    
+    // Build menu from select options
+    function buildMenu() {
+      menu.innerHTML = '';
+      Array.from(select.options).forEach(option => {
+        const item = document.createElement('div');
+        item.className = 'soft-select-item';
+        if (option.selected) item.classList.add('selected');
+        item.textContent = option.textContent;
+        item.setAttribute('data-value', option.value);
+        
+        item.addEventListener('click', () => {
+          // Update select
+          select.value = option.value;
+          // Trigger change event
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          // Update UI
+          updateToggle();
+          // Close menu
+          menu.classList.remove('show');
+        });
+        
+        menu.appendChild(item);
+      });
+    }
+    
+    // Update toggle button text
+    function updateToggle() {
+      const selectedOption = select.options[select.selectedIndex];
+      if (selectedOption) {
+        toggle.textContent = selectedOption.textContent;
+      }
+      
+      // Update selected state in menu
+      menu.querySelectorAll('.soft-select-item').forEach(item => {
+        item.classList.toggle('selected', item.getAttribute('data-value') === select.value);
+      });
+    }
+    
+    // Toggle menu visibility
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = menu.classList.contains('show');
+      
+      // Close all other soft-select menus
+      document.querySelectorAll('.soft-select-menu.show').forEach(m => {
+        if (m !== menu) m.classList.remove('show');
+      });
+      
+      menu.classList.toggle('show', !isOpen);
+    });
+    
+    // Initialize
+    buildMenu();
+    updateToggle();
+    
+    // Listen for programmatic changes
+    select.addEventListener('change', updateToggle);
+    
+    // Special handling for referral_reward_type to show/hide sections
+    if (targetId === 'referral_reward_type') {
+      function updateReferralSections() {
+        const selectedType = select.value;
+        const allSections = document.querySelectorAll('[data-ref-section]');
+        
+        allSections.forEach(section => {
+          const sectionType = section.getAttribute('data-ref-section');
+          if (sectionType === selectedType) {
+            section.style.display = 'block';
+          } else {
+            section.style.display = 'none';
+          }
+        });
+      }
+      
+      // Update sections when select changes
+      select.addEventListener('change', updateReferralSections);
+      
+      // Initial update
+      updateReferralSections();
+    }
+  });
+  
+  // Close menus when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.soft-select')) {
+      document.querySelectorAll('.soft-select-menu.show').forEach(menu => {
+        menu.classList.remove('show');
+      });
+    }
+  });
+});
+</script>
+
+{% endblock %}
+

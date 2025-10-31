@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в Remnawave Shopbot</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        /* Login Page Specific Styles */
+        .login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(174, 62, 201, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(217, 70, 239, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(99, 102, 241, 0.05) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-2%) translateY(-1%); }
+            50% { transform: translateX(1%) translateY(-2%); }
+            75% { transform: translateX(-1%) translateY(1%); }
+        }
+        
+        .login-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 420px;
+            margin: 20px;
+            animation: slideInUp 0.8s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .login-logo {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #ae3ec9, #d946ef);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 32px rgba(174, 62, 201, 0.4);
+        }
+        
+        .login-logo svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+        
+        .login-title {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-sm) 0;
+        }
+        
+        .login-subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--text-muted);
+            margin: 0;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            position: relative;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            height: 48px;
+            line-height: 24px;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #ae3ec9;
+            box-shadow: 0 0 0 3px rgba(174, 62, 201, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .password-wrapper {
+            position: relative;
+        }
+        
+        .password-wrapper .form-input {
+            padding-right: 48px;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            z-index: 10;
+            margin: 0;
+        }
+        
+        .password-toggle:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .password-toggle svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+        
+        .remember-wrapper {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .remember-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        
+        .remember-label {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .login-button {
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #ae3ec9, #d946ef);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(174, 62, 201, 0.4);
+        }
+        
+        .login-button:active {
+            transform: translateY(0);
+        }
+        
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .login-button:hover::before {
+            left: 100%;
+        }
+        
+        .flash-message {
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-lg);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+            animation: slideInDown 0.5s ease-out;
+        }
+        
+        .flash-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        
+        .flash-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .flash-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Floating particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.1;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 0.3;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                margin: var(--space-md);
+                padding: var(--space-xl);
+            }
+            
+            .login-title {
+                font-size: var(--font-size-xl);
+            }
+        }
+    </style>
+	</head>
+	<body class="login-page">
+    <!-- Background -->
+    <div class="login-background"></div>
+    
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Login Container -->
+		<div class="login-container">
+        <div class="login-header">
+            <div class="login-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <h1 class="login-title">Remnawave Shopbot</h1>
+            <p class="login-subtitle">Панель управления VPN</p>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Login Form -->
+        <form method="post" class="login-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+				<div class="form-group">
+                <label for="username" class="form-label">Логин</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    class="form-input" 
+                    placeholder="Введите логин"
+                    required
+                    autocomplete="username"
+                >
+				</div>
+            
+				<div class="form-group password-wrapper">
+                <label for="password" class="form-label">Пароль</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="form-input" 
+                    placeholder="Введите пароль"
+                    required
+                    autocomplete="current-password"
+                >
+                <button type="button" class="password-toggle" id="toggle-password" aria-label="Показать пароль">
+                    <svg id="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3l18 18"/>
+                        <path d="M10.584 10.587a2 2 0 1 0 2.828 2.827"/>
+                        <path d="M6.712 6.715c-1.766 1.233-3.247 2.89-4.712 5.285c2.667 4 6.667 6 10 6c1.25 0 2.47-.214 3.638-.623"/>
+                        <path d="M9.88 4.598a9.956 9.956 0 0 1 2.12-.598c3.333 0 7.333 2 10 6c-1.093 1.64-2.3 3.022-3.614 4.047"/>
+						</svg>
+                    <svg id="eye" style="display: none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 12c2.667-4 6.667-6 10-6s7.333 2 10 6c-2.667 4-6.667 6-10 6s-7.333-2-10-6z"/>
+                        <circle cx="12" cy="12" r="2"/>
+						</svg>
+					</button>
+				</div>
+            
+            <div class="remember-wrapper">
+                <input type="checkbox" id="remember_me" class="remember-checkbox">
+                <label for="remember_me" class="remember-label">Запомнить меня</label>
+				</div>
+            
+            <button type="submit" class="login-button">
+                <span>Войти в панель</span>
+				</button>
+			</form>
+		</div>
+    
+	<script>
+        // Password toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.getElementById('toggle-password');
+            const passwordInput = document.getElementById('password');
+            const eyeOff = document.getElementById('eye-off');
+            const eye = document.getElementById('eye');
+            
+            if (toggleBtn && passwordInput) {
+                toggleBtn.addEventListener('click', function() {
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        eyeOff.style.display = 'none';
+                        eye.style.display = 'block';
+                        toggleBtn.setAttribute('aria-label', 'Скрыть пароль');
+                    } else {
+                        passwordInput.type = 'password';
+                        eyeOff.style.display = 'block';
+                        eye.style.display = 'none';
+                        toggleBtn.setAttribute('aria-label', 'Показать пароль');
+                    }
+                });
+            }
+            
+            // Remember username functionality
+            const usernameInput = document.getElementById('username');
+            const rememberCheckbox = document.getElementById('remember_me');
+            
+            if (usernameInput && rememberCheckbox) {
+                // Load saved username
+                try {
+                    const savedUsername = localStorage.getItem('login_username');
+                    if (savedUsername) {
+                        usernameInput.value = savedUsername;
+                        rememberCheckbox.checked = true;
+                    }
+                } catch (e) {
+                    console.log('Could not load saved username');
+                }
+                
+                // Save username on form submit
+                document.querySelector('.login-form').addEventListener('submit', function() {
+                    try {
+                        if (rememberCheckbox.checked && usernameInput.value) {
+                            localStorage.setItem('login_username', usernameInput.value);
+                        } else {
+                            localStorage.removeItem('login_username');
+                        }
+                    } catch (e) {
+                        console.log('Could not save username');
+                    }
+                });
+            }
+            
+            // Create floating particles
+            createParticles();
+        });
+        
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            if (!particlesContainer) return;
+            
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 4 + 2;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const delay = Math.random() * 6;
+                
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = x + '%';
+                particle.style.top = y + '%';
+                particle.style.animationDelay = delay + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Form validation and enhancement
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('.login-form');
+            const submitBtn = document.querySelector('.login-button');
+            
+            if (form && submitBtn) {
+                form.addEventListener('submit', function(e) {
+                    // Add loading state
+                    submitBtn.innerHTML = '<span>Вход...</span>';
+                    submitBtn.disabled = true;
+                    
+                    // Re-enable after 3 seconds if no redirect
+                    setTimeout(() => {
+                        submitBtn.innerHTML = '<span>Войти в панель</span>';
+                        submitBtn.disabled = false;
+                    }, 3000);
+                });
+            }
+        });
+	</script>
+	</body>
+</html>

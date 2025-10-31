@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+	<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Remnawave Admin Panel{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/favicon-16x16.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon-32x32.png') }}">
+    <meta name="theme-color" content="#ae3ec9">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    <!-- Settings -->
+    <meta name="notification-sound-enabled" content="{% if notification_sound_enabled %}true{% else %}false{% endif %}">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/icons-sprite.svg">
+    
+    <!-- Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.umd.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.2">
+        
+    {% block extra_head %}{% endblock %}
+	</head>
+<body class="modern-remnawave-panel">
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+        <div class="bg-particles"></div>
+    </div>
+    
+    <!-- Main Layout -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#remnawaveGradient)"/>
+                            <path d="M8 8h16v16H8z" fill="white" opacity="0.9"/>
+                            <path d="M12 12h8v8h-8z" fill="url(#remnawaveGradient)"/>
+                            <defs>
+                                <linearGradient id="remnawaveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ae3ec9"/>
+                                    <stop offset="100%" style="stop-color:#d946ef"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title" id="brand-title">{{ brand_title or 'Remnawave Shopbot' }}</span>
+                        <span class="logo-subtitle">Control Panel <span class="version-info" id="version-info">loading...</span></span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" id="check-updates" title="Проверить обновления">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                            <path d="M12 3v9l4-4"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="brand-edit" title="Изменить название">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                    </button>
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="{{ url_for('dashboard_page') }}" class="nav-link {% if request.endpoint == 'dashboard_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7"/>
+                                <rect x="14" y="3" width="7" height="7"/>
+                                <rect x="14" y="14" width="7" height="7"/>
+                                <rect x="3" y="14" width="7" height="7"/>
+                            </svg>
+                            <span class="nav-text">Главная</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('users_page') }}" class="nav-link {% if request.endpoint == 'users_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span class="nav-text">Пользователи</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin_keys_page') }}" class="nav-link {% if request.endpoint == 'admin_keys_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <circle cx="12" cy="16" r="1"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <span class="nav-text">Ключи</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+					<a href="{{ url_for('support_list_page') }}" class="nav-link {% if request.endpoint in ['support_list_page', 'support_ticket_page'] %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            <span class="nav-text">Поддержка</span>
+							{% if open_tickets_count and open_tickets_count > 0 %}
+                            <span class="nav-badge">{{ open_tickets_count }}</span>
+							{% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('settings_page') }}" class="nav-link {% if request.endpoint == 'settings_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                            <span class="nav-text">Настройки</span>
+                        </a>
+                    </li>
+                    {% if license_server_mode %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin_licenses') }}" class="nav-link {% if request.endpoint == 'admin_licenses' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>
+                                <path d="M17 11V7a5 5 0 0 0-10 0v4"/>
+                            </svg>
+                            <span class="nav-text">Лицензии</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin_license_logs') }}" class="nav-link {% if request.endpoint == 'admin_license_logs' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                            <span class="nav-text">Логи лицензий</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin_updates') }}" class="nav-link {% if request.endpoint == 'admin_updates' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                                <path d="M12 3v9l4-4"/>
+                                <path d="M21 3v6h-6"/>
+                            </svg>
+                            <span class="nav-text">Обновления</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('button_constructor_page') }}" class="nav-link {% if request.endpoint == 'button_constructor_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <path d="M9 9h6v6H9z"/>
+                            </svg>
+                            <span class="nav-text">Конструктор кнопок</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('monitor_page') }}" class="nav-link {% if request.endpoint == 'monitor_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                            <span class="nav-text">Мониторинг</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin_profile_page') }}" class="nav-link {% if request.endpoint == 'admin_profile_page' %}active{% endif %}">
+                            <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span class="nav-text">Профиль админа</span>
+                        </a>
+                    </li>
+						</ul>
+					</nav>
+
+            <div class="sidebar-footer">
+                <div class="bot-status">
+						{% set main_running = bot_status and bot_status.is_running %}
+						{% set support_running = support_bot_status and support_bot_status.is_running %}
+                    <div class="status-indicator {% if main_running and support_running %}status-online{% elif main_running or support_running %}status-warning{% else %}status-offline{% endif %}">
+                        <div class="status-dot"></div>
+                        <span class="status-text">
+						{% if main_running and support_running %}
+                                Система активна
+						{% elif main_running %}
+                                Основной модуль работает
+                            {% elif support_running %}
+                                Поддержка активна
+                            {% else %}
+                                Система остановлена
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="bot-controls">
+                        {% if main_running and support_running %}
+                            <form action="{{ url_for('stop_both_bots_route') }}" method="post" class="d-inline">
+								<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+								<button type="submit" class="btn btn-danger btn-sm">Остановить</button>
+							</form>
+                        {% elif main_running or support_running %}
+                            <form action="{{ url_for('stop_both_bots_route') }}" method="post" class="d-inline">
+								<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+								<button type="submit" class="btn btn-danger btn-sm">Остановить</button>
+							</form>
+						{% else %}
+							{% if all_settings_ok and support_settings_ok %}
+                                <form action="{{ url_for('start_both_bots_route') }}" method="post" class="d-inline">
+									<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+									<button type="submit" class="btn btn-success btn-sm">Запустить</button>
+								</form>
+							{% else %}
+								<button class="btn btn-secondary btn-sm" disabled>Запустить</button>
+							{% endif %}
+						{% endif %}
+                    </div>
+					</div>
+
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">{{ admin_name or 'Admin' }}</span>
+                        <span class="user-role">Administrator</span>
+                    </div>
+                    <form action="{{ url_for('logout_page') }}" method="post" class="logout-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-outline-secondary btn-sm" title="Выйти">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16,17 21,12 16,7"/>
+                                <line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                        </button>
+						</form>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="breadcrumb">
+                        <span class="breadcrumb-item">{% block breadcrumb %}{% endblock %}</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-actions">
+                        <div class="notification-dropdown">
+                            <button class="action-btn" id="notificationsBtn" title="Уведомления">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                </svg>
+                                <span class="notification-badge">3</span>
+                            </button>
+                            <div class="notification-menu" id="notificationMenu">
+                                <div class="notification-header">
+                                    <h4>Уведомления</h4>
+                                    <button class="mark-all-read" onclick="markAllAsRead()">Отметить все как прочитанные</button>
+                                </div>
+                                <div class="notification-list" id="notification-list">
+                                    <!-- Real notifications will be loaded here dynamically -->
+                                    <div class="notification-loading">
+                                        <div class="loading-spinner"></div>
+                                        <span>Загрузка уведомлений...</span>
+                                    </div>
+                                </div>
+                                <div class="notification-footer">
+                                    <a href="#" class="view-all">Показать все уведомления</a>
+                                </div>
+					</div>
+				</div>
+
+                        <div class="settings-dropdown">
+                            <button class="action-btn" id="settingsBtn" title="Настройки">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                </svg>
+                            </button>
+                            <div class="settings-menu" id="settingsMenu">
+                                <div class="settings-header">
+                                    <h4>Быстрые настройки</h4>
+                                </div>
+                                <div class="settings-list">
+                                    <a href="{{ url_for('settings_page') }}" class="settings-item">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="3"/>
+                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                        </svg>
+                                        <span>Основные настройки</span>
+                                    </a>
+                                    <a href="{{ url_for('button_constructor_page') }}" class="settings-item">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                            <path d="M9 9h6v6H9z"/>
+                                        </svg>
+                                        <span>Конструктор кнопок</span>
+                                    </a>
+                                    <a href="{{ url_for('monitor_page') }}" class="settings-item">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                        </svg>
+                                        <span>Мониторинг</span>
+                                    </a>
+                                    <div class="settings-divider"></div>
+                                    <button class="settings-item" onclick="toggleTheme()">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="5"/>
+                                            <line x1="12" y1="1" x2="12" y2="3"/>
+                                            <line x1="12" y1="21" x2="12" y2="23"/>
+                                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                            <line x1="1" y1="12" x2="3" y2="12"/>
+                                            <line x1="21" y1="12" x2="23" y2="12"/>
+                                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                        </svg>
+                                        <span>Переключить тему</span>
+                                    </button>
+                                    <button class="settings-item" onclick="toggleNotificationSound()">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M9 18V5l12-2v13"/>
+                                            <circle cx="6" cy="18" r="3"/>
+                                            <circle cx="18" cy="16" r="3"/>
+                                        </svg>
+                                        <span id="sound-toggle-text">Звуки уведомлений</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    
+
+    <!-- Flash Messages (render via global notifier) -->
+			{% with messages = get_flashed_messages(with_categories=true) %}
+				{% if messages %}
+					<script id="flash-messages" type="application/json">{{ messages|tojson }}</script>
+					<script>
+						(function(){
+							const dataTag = document.getElementById('flash-messages');
+					  if (!dataTag) return;
+							let items = [];
+					  try { items = JSON.parse(dataTag.textContent || '[]'); } catch(_) { items = []; }
+					  const mapType = function(category){
+					    if (category === 'danger' || category === 'error') return 'error';
+					    if (category === 'warning') return 'warning';
+					    if (category === 'success') return 'success';
+					    return 'info';
+					  };
+					  function emit(){
+					    if (window && typeof window.showNotification === 'function') {
+								items.forEach(function(item){
+					        const category = item[0] || 'info';
+									const message = item[1] || '';
+					        window.showNotification(message, mapType(category), 4000);
+					      });
+								} else {
+					      setTimeout(emit, 50);
+								}
+							}
+					  emit();
+						})();
+					</script>
+				{% endif %}
+			{% endwith %}
+
+    <!-- Brand Edit Modal -->
+    <div class="modal-overlay" id="brandModal" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">Изменить название</h3>
+                <button class="modal-close" onclick="closeBrandModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+		</div>
+                <div class="modal-content">
+                <div class="form-group">
+                    <label class="form-label">Название панели</label>
+                    <input type="text" class="form-input" id="brand-input" placeholder="Введите название" />
+                    <small class="text-muted">Название сохранится на сервере и будет показано в шапке.</small>
+                    </div>
+                    </div>
+                    <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBrandModal()">Отмена</button>
+                        <button type="button" class="btn btn-primary" id="brand-save">Сохранить</button>
+                </div>
+            </div>
+        </div>
+
+    <!-- Scripts -->
+        <script src="{{ url_for('static', filename='js/script.js') }}?v=2.9"></script>
+        <script>
+        // Brand edit functionality
+            (function(){
+                const titleEl = document.getElementById('brand-title');
+                const editBtn = document.getElementById('brand-edit');
+                const modalEl = document.getElementById('brandModal');
+                const inputEl = document.getElementById('brand-input');
+                const saveBtn = document.getElementById('brand-save');
+            
+                if (!titleEl || !editBtn || !modalEl) return;
+            
+                editBtn.addEventListener('click', () => {
+                    try { inputEl.value = titleEl.textContent.trim(); } catch(_){ }
+                modalEl.style.display = 'flex';
+                modalEl.classList.add('show');
+                });
+            
+                async function save(){
+                    const val = String(inputEl.value||'').trim();
+                if (!val) { 
+                    try { showNotification('Введите название', 'warning'); } catch(_){ } 
+                    return; 
+                }
+                    try {
+                        const fd = new FormData();
+                        fd.append('csrf_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+                        fd.append('title', val);
+                    const resp = await fetch('{{ url_for("update_brand_title_route") }}', { 
+                        method: 'POST', 
+                        body: fd, 
+                        credentials: 'same-origin' 
+                    });
+                        if (resp.ok) {
+                            titleEl.textContent = val;
+                        try { showNotification('Название сохранено', 'success'); } catch(_){ }
+                        closeBrandModal();
+                        } else {
+                        try { showNotification('Не удалось сохранить название', 'error'); } catch(_){ }
+                    }
+                } catch(_){ 
+                    try { showNotification('Ошибка сети', 'error'); } catch(__){} 
+                        }
+                }
+                saveBtn.addEventListener('click', save);
+            })();
+        
+        function closeBrandModal() {
+            const modal = document.getElementById('brandModal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+        
+        // Header dropdowns functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Notifications dropdown
+            const notificationsBtn = document.getElementById('notificationsBtn');
+            const notificationMenu = document.getElementById('notificationMenu');
+            
+            if (notificationsBtn && notificationMenu) {
+                notificationsBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    notificationMenu.classList.toggle('show');
+                    // Close settings menu if open
+                    const settingsMenu = document.getElementById('settingsMenu');
+                    if (settingsMenu) settingsMenu.classList.remove('show');
+                });
+            }
+            
+            // Settings dropdown
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsMenu = document.getElementById('settingsMenu');
+            
+            if (settingsBtn && settingsMenu) {
+                settingsBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    settingsMenu.classList.toggle('show');
+                    // Close notifications menu if open
+                    if (notificationMenu) notificationMenu.classList.remove('show');
+                });
+            }
+            
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', (e) => {
+                if (notificationMenu && !notificationMenu.contains(e.target) && !notificationsBtn.contains(e.target)) {
+                    notificationMenu.classList.remove('show');
+                }
+                if (settingsMenu && !settingsMenu.contains(e.target) && !settingsBtn.contains(e.target)) {
+                    settingsMenu.classList.remove('show');
+                }
+            });
+        });
+        
+        // Кэш для уведомлений
+        let notificationsCache = null;
+        let lastNotificationUpdate = 0;
+        let lastServerStatuses = null; // Кэш предыдущих статусов серверов
+        const NOTIFICATION_CACHE_DURATION = 30000; // 30 секунд
+        
+        // Система отслеживания стабильности статуса серверов
+        let serverStatusHistory = {}; // { serverName: { status: 'offline', count: 3, lastNotified: timestamp } }
+        const STATUS_CONFIRMATION_COUNT = 3; // Сколько проверок подряд нужно для подтверждения статуса
+        const MIN_NOTIFICATION_INTERVAL = 300000; // 5 минут между повторными уведомлениями об одном сервере
+        
+        // Функция для сравнения статусов серверов
+        function hasServerStatusChanged(currentServers) {
+            if (!lastServerStatuses) return true;
+            
+            if (currentServers.length !== lastServerStatuses.length) return true;
+            
+            for (let i = 0; i < currentServers.length; i++) {
+                const current = currentServers[i];
+                const last = lastServerStatuses[i];
+                
+                if (!last || current.name !== last.name || current.status !== last.status) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // Функция для проверки, нужно ли отправлять уведомление о сервере
+        function shouldNotifyAboutServer(serverName, status) {
+            const now = Date.now();
+            
+            // Инициализируем историю для сервера если её нет
+            if (!serverStatusHistory[serverName]) {
+                serverStatusHistory[serverName] = {
+                    status: status,
+                    count: 1,
+                    lastNotified: 0
+                };
+                return false; // Первая проверка - не уведомляем
+            }
+            
+            const history = serverStatusHistory[serverName];
+            
+            // Если статус изменился - сбрасываем счетчик
+            if (history.status !== status) {
+                history.status = status;
+                history.count = 1;
+                return false;
+            }
+            
+            // Увеличиваем счетчик последовательных проверок с одинаковым статусом
+            history.count++;
+            
+            // Проверяем, достаточно ли проверок подряд и прошло ли достаточно времени
+            if (history.count >= STATUS_CONFIRMATION_COUNT) {
+                const timeSinceLastNotification = now - history.lastNotified;
+                
+                if (timeSinceLastNotification > MIN_NOTIFICATION_INTERVAL) {
+                    history.lastNotified = now;
+                    return true; // Статус стабилен и пора уведомить
+                }
+            }
+            
+            return false; // Либо недостаточно проверок, либо слишком рано для повторного уведомления
+        }
+        
+        // Universal notification system - глобальные уведомления (оффлайн/критические) на всех страницах
+        async function updateNotifications() {
+            const now = Date.now();
+            
+            // Используем кэш если данные свежие
+            if (notificationsCache && (now - lastNotificationUpdate) < NOTIFICATION_CACHE_DURATION) {
+                renderNotifications(notificationsCache);
+                return;
+            }
+            
+            const notifications = [];
+            try {
+                // Параллельно загружаем данные о серверах и уведомления
+                const [serversResp, notificationsResp] = await Promise.allSettled([
+                    fetch('/api/servers-status', {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    }),
+                    fetch('/api/notifications', {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    })
+                ]);
+                
+                // Обрабатываем данные о серверах
+                if (serversResp.status === 'fulfilled' && serversResp.value.ok) {
+                    const serversData = await serversResp.value.json();
+                    const servers = Array.isArray(serversData.servers) ? serversData.servers : [];
+                    const offline = servers.filter(s => s.status === 'offline');
+                    const warning = servers.filter(s => s.status === 'warning');
+                    const online = servers.filter(s => s.status === 'online');
+
+                    // Проверяем, изменился ли статус серверов
+                    const statusChanged = hasServerStatusChanged(servers);
+                    
+                    // Генерируем реальные уведомления на основе статуса серверов только при изменениях
+                    if (servers.length > 0 && statusChanged) {
+                        // Общее уведомление о состоянии системы
+                        if (offline.length > 0) {
+                            notifications.push({
+                                id: 'critical-servers',
+                                type: 'error',
+                                title: 'Критическая серверов',
+                                text: `${offline.length} из ${servers.length}`,
+                                time: 'Только что',
+                                unread: true
+                            });
+                        } else if (warning.length > 0) {
+                            notifications.push({
+                                id: 'warning-servers',
+                                type: 'warning',
+                                title: 'Высокая нагрузка',
+                                text: `${warning.length} сервер(ов) с высокой нагрузкой`,
+                                time: 'Только что',
+                                unread: true
+                            });
+                        } else {
+                            notifications.push({
+                                id: 'all-servers-online',
+                                type: 'success',
+                                title: 'Все серверы онлайн',
+                                text: `${online.length} из ${servers.length} работают стабильно`,
+                                time: 'Только что',
+                                unread: true
+                            });
+                        }
+
+                        // Детальные уведомления для каждого оффлайн сервера
+                        offline.slice(0, 3).forEach((server, i) => {
+                            notifications.push({
+                                id: `server-offline-${server.name}`,
+                                type: 'error',
+                                title: 'Сервер оффлайн',
+                                text: `${server.name} | NODE недоступен. Uptime: ${server.ram_used}GB / ${server.ram_total}GB`,
+                                time: 'Только что',
+                                unread: true
+                            });
+                        });
+
+                        // Детальные уведомления для серверов с высокой нагрузкой
+                        warning.slice(0, 3).forEach((server, i) => {
+                            notifications.push({
+                                id: `server-warning-${server.name}`,
+                                type: 'warning',
+                                title: 'Высокая нагрузка',
+                                text: `${server.name}: CPU ${server.cpu}% | RAM ${server.ram_used}GB / ${server.ram_total}GB`,
+                                time: 'Только что',
+                                unread: true
+                            });
+                        });
+
+                        // Показываем toast уведомления ТОЛЬКО для стабильных изменений статуса
+                        // Проверяем каждый оффлайн сервер отдельно
+                        let criticalServersToNotify = [];
+                        offline.forEach(server => {
+                            if (shouldNotifyAboutServer(server.name, 'offline')) {
+                                criticalServersToNotify.push(server.name);
+                            }
+                        });
+                        
+                        // Показываем уведомление только если есть серверы, которые стабильно оффлайн
+                        if (criticalServersToNotify.length > 0) {
+                            try { 
+                                showNotification(`🚨 Сервер(ы) оффлайн: ${criticalServersToNotify.join(', ')}`, 'error', 10000); 
+                                // Воспроизводим звук для критических уведомлений
+                                playNotificationSound('critical');
+                            } catch(_) {}
+                        }
+                        
+                        // Проверяем серверы с высокой нагрузкой
+                        let warningServersToNotify = [];
+                        warning.forEach(server => {
+                            if (shouldNotifyAboutServer(server.name, 'warning')) {
+                                warningServersToNotify.push(server.name);
+                            }
+                        });
+                        
+                        if (warningServersToNotify.length > 0 && criticalServersToNotify.length === 0) {
+                            try { 
+                                showNotification(`⚠️ Высокая нагрузка: ${warningServersToNotify.join(', ')}`, 'warning', 8000); 
+                                playNotificationSound('warning');
+                            } catch(_) {}
+                        }
+                        
+                        // Обновляем историю для всех серверов (включая online)
+                        servers.forEach(server => {
+                            // Просто обновляем счетчики без показа уведомлений для online
+                            const now = Date.now();
+                            if (!serverStatusHistory[server.name]) {
+                                serverStatusHistory[server.name] = {
+                                    status: server.status,
+                                    count: 1,
+                                    lastNotified: 0
+                                };
+                            } else {
+                                const history = serverStatusHistory[server.name];
+                                if (history.status !== server.status) {
+                                    history.status = server.status;
+                                    history.count = 1;
+                                } else {
+                                    history.count++;
+                                }
+                            }
+                        });
+                        
+                        // Сохраняем текущие статусы серверов для следующего сравнения
+                        lastServerStatuses = servers.map(s => ({
+                            name: s.name,
+                            status: s.status
+                        }));
+                    }
+                }
+
+                // Обрабатываем уведомления о пользователях и транзакциях
+                if (notificationsResp.status === 'fulfilled' && notificationsResp.value.ok) {
+                    const notificationsData = await notificationsResp.value.json();
+                    if (notificationsData.ok && notificationsData.notifications) {
+                        // Добавляем уведомления о пользователях и транзакциях
+                        notificationsData.notifications.forEach(notif => {
+                            notifications.push(notif);
+                        });
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error updating notifications:', error);
+                notifications.push({ 
+                    id: 'system-error', 
+                    type: 'error', 
+                    title: 'Ошибка системы', 
+                    text: 'Не удалось загрузить уведомления', 
+                    time: 'Только что', 
+                    unread: true 
+                });
+            }
+
+            // Если нет уведомлений, показываем общее состояние системы
+            if (notifications.length === 0) {
+                notifications.push({ 
+                    id: 'system-ok', 
+                    type: 'success', 
+                    title: 'Система работает', 
+                    text: 'Все сервисы функционируют нормально', 
+                    time: 'Только что', 
+                    unread: true 
+                });
+            }
+
+            // Сохраняем в кэш
+            notificationsCache = notifications;
+            lastNotificationUpdate = now;
+            
+            renderNotifications(notifications);
+        }
+        
+        function renderNotifications(notifications) {
+            const container = document.getElementById('notification-list');
+            if (!container) return;
+            
+            // Показываем индикатор загрузки
+            container.innerHTML = `
+                <div class="notification-loading">
+                    <div class="loading-spinner"></div>
+                    <span>Загрузка уведомлений...</span>
+                </div>
+            `;
+            
+            // Небольшая задержка для плавности
+            setTimeout(() => {
+                // Filter out read notifications
+                const readNotifications = JSON.parse(localStorage.getItem('readNotifications') || '[]');
+                const unreadNotifications = notifications.filter(n => !readNotifications.includes(n.id));
+            
+            // Also trigger real global toasts for newly arrived items (excluding server status notifications)
+            try {
+                const toasted = JSON.parse(localStorage.getItem('toastedNotifications') || '[]');
+                const newOnes = unreadNotifications.filter(n => !toasted.includes(n.id));
+                newOnes.forEach(n => {
+                    // Не показываем toast для уведомлений о статусе серверов - они уже обрабатываются в основной логике
+                    if (typeof showNotification === 'function' && 
+                        !n.id.includes('server-offline') && 
+                        !n.id.includes('server-warning') && 
+                        !n.id.includes('critical-servers') && 
+                        !n.id.includes('warning-servers') && 
+                        !n.id.includes('all-servers-online')) {
+                        showNotification(`${n.title}: ${n.text}`, n.type || 'info', 6000);
+                    }
+                    toasted.push(n.id);
+                });
+                // Keep the list from growing unbounded
+                if (toasted.length > 200) toasted.splice(0, toasted.length - 200);
+                localStorage.setItem('toastedNotifications', JSON.stringify(toasted));
+            } catch(_) {}
+            
+            // Update badge
+            const badge = document.querySelector('.notification-badge');
+            if (badge) {
+                badge.textContent = unreadNotifications.length;
+                badge.style.display = unreadNotifications.length > 0 ? 'block' : 'none';
+            }
+            
+            // Render notification items
+            if (unreadNotifications.length === 0) {
+                container.innerHTML = `
+                    <div class="notification-empty">
+                        <div class="notification-icon success">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 6L9 17l-5-5"/>
+                            </svg>
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-title">Все в порядке</div>
+                            <div class="notification-text">Нет новых уведомлений</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = unreadNotifications.map(notification => `
+                    <div class="notification-item unread" data-id="${notification.id}">
+                        <div class="notification-icon ${notification.type}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                ${getNotificationIcon(notification.type)}
+                            </svg>
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-title">${notification.title}</div>
+                            <div class="notification-text">${notification.text}</div>
+                            <div class="notification-time">${notification.time}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            }, 100); // Небольшая задержка для плавности
+        }
+        
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'success': return '<path d="M20 6L9 17l-5-5"/>';
+                case 'warning': return '<path d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+                case 'error': return '<path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+                case 'info': return '<path d="M12 16v-4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+                default: return '<circle cx="12" cy="12" r="10"/>';
+            }
+        }
+        
+        // Функция для критического звука (серия из 3 быстрых тонов)
+        function playCriticalSound(audioContext) {
+            const frequencies = [1000, 1200, 1000]; // Высокие тревожные тона
+            const durations = [0.15, 0.15, 0.3]; // Последний тон длиннее
+            const volume = 0.4;
+            
+            frequencies.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.2);
+                oscillator.type = 'square'; // Более резкий звук
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime + index * 0.2);
+                gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + index * 0.2 + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + index * 0.2 + durations[index]);
+                
+                oscillator.start(audioContext.currentTime + index * 0.2);
+                oscillator.stop(audioContext.currentTime + index * 0.2 + durations[index]);
+            });
+        }
+        
+        // Функция для воспроизведения звуковых уведомлений
+        function playNotificationSound(type) {
+            try {
+                // Проверяем настройки звука из веб-панели
+                const soundEnabledMeta = document.querySelector('meta[name="notification-sound-enabled"]');
+                const webPanelSoundEnabled = soundEnabledMeta ? soundEnabledMeta.getAttribute('content') === 'true' : true;
+                
+                // Проверяем настройки звука из localStorage (быстрое переключение)
+                const localStorageSoundEnabled = localStorage.getItem('notificationSound') !== 'false';
+                
+                // Звук включен только если включен в обоих местах
+                const soundEnabled = webPanelSoundEnabled && localStorageSoundEnabled;
+                if (!soundEnabled) return;
+                
+                // Создаем аудио контекст
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                let frequency, duration, volume;
+                
+                switch(type) {
+                    case 'critical':
+                        // Критический звук - серия из 3 быстрых высоких тонов
+                        playCriticalSound(audioContext);
+                        return;
+                    case 'warning':
+                        frequency = 600; // Средний тон для предупреждений
+                        duration = 0.2;
+                        volume = 0.2;
+                        break;
+                    case 'success':
+                        frequency = 400; // Низкий тон для успешных операций
+                        duration = 0.1;
+                        volume = 0.1;
+                        break;
+                    default:
+                        frequency = 500;
+                        duration = 0.15;
+                        volume = 0.15;
+                }
+                
+                // Создаем осциллятор
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+                
+            } catch (error) {
+                console.log('Could not play notification sound:', error);
+            }
+        }
+        
+        // Update notifications every 30 seconds
+        setInterval(updateNotifications, 30000);
+        
+        // Initial load
+        updateNotifications();
+        
+        // Notification functions
+        function markAllAsRead() {
+            const unreadItems = document.querySelectorAll('.notification-item.unread');
+            unreadItems.forEach(item => {
+                item.classList.remove('unread');
+            });
+            
+            // Save read status to localStorage
+            const readNotifications = JSON.parse(localStorage.getItem('readNotifications') || '[]');
+            unreadItems.forEach(item => {
+                const notificationId = item.dataset.id;
+                if (notificationId && !readNotifications.includes(notificationId)) {
+                    readNotifications.push(notificationId);
+                }
+            });
+            localStorage.setItem('readNotifications', JSON.stringify(readNotifications));
+            
+            // Update badge
+            const badge = document.querySelector('.notification-badge');
+            if (badge) {
+                badge.textContent = '0';
+                badge.style.display = 'none';
+            }
+            
+            showNotification('Все уведомления отмечены как прочитанные', 'success');
+        }
+        
+        function showAllNotifications() {
+            // Close dropdown first
+            const notificationDropdown = document.querySelector('.notification-dropdown');
+            if (notificationDropdown) {
+                notificationDropdown.classList.remove('show');
+            }
+            
+            // Scroll to notifications section or show modal
+            const notificationsSection = document.querySelector('.server-monitoring-section');
+            if (notificationsSection) {
+                notificationsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                // If no notifications section, show a modal with all notifications
+                showNotificationsModal();
+            }
+        }
+        
+        function showNotificationsModal() {
+            // Create modal for all notifications
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.innerHTML = `
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Все уведомления</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="all-notifications-list">
+                                <!-- Notifications will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                            <button type="button" class="btn btn-primary" onclick="markAllAsRead()">Отметить все как прочитанные</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Initialize Bootstrap modal
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+            
+            // Load notifications
+            loadAllNotifications();
+            
+            // Remove modal from DOM when hidden
+            modal.addEventListener('hidden.bs.modal', () => {
+                document.body.removeChild(modal);
+            });
+        }
+        
+        function loadAllNotifications() {
+            const container = document.getElementById('all-notifications-list');
+            if (!container) return;
+            
+            // Sample notifications - in real app, this would come from API
+            const notifications = [
+                {
+                    id: 'notif-1',
+                    title: 'Сервер онлайн',
+                    message: 'Сервер DE NODE успешно подключен',
+                    time: '2 минуты назад',
+                    type: 'success',
+                    unread: true
+                },
+                {
+                    id: 'notif-2', 
+                    title: 'Высокая нагрузка',
+                    message: 'CPU сервера US NODE превышает 80%',
+                    time: '5 минут назад',
+                    type: 'warning',
+                    unread: true
+                },
+                {
+                    id: 'notif-3',
+                    title: 'Новый пользователь',
+                    message: 'Зарегистрирован новый пользователь',
+                    time: '10 минут назад',
+                    type: 'info',
+                    unread: false
+                }
+            ];
+            
+            // Check which notifications are read
+            const readNotifications = JSON.parse(localStorage.getItem('readNotifications') || '[]');
+            
+            container.innerHTML = notifications.map(notif => `
+                <div class="notification-item ${readNotifications.includes(notif.id) ? '' : 'unread'} ${notif.type}" data-id="${notif.id}">
+                    <div class="notification-icon">
+                        <i class="fas fa-${notif.type === 'success' ? 'check-circle' : notif.type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${notif.title}</div>
+                        <div class="notification-message">${notif.message}</div>
+                        <div class="notification-time">${notif.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Theme toggle function
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            showNotification(`Тема изменена на ${newTheme === 'dark' ? 'темную' : 'светлую'}`, 'info');
+        }
+        
+        // Notification sound toggle function
+        function toggleNotificationSound() {
+            const currentSoundSetting = localStorage.getItem('notificationSound');
+            const newSoundSetting = currentSoundSetting === 'false' ? 'true' : 'false';
+            
+            localStorage.setItem('notificationSound', newSoundSetting);
+            
+            // Обновляем meta-тег для немедленного применения
+            const soundEnabledMeta = document.querySelector('meta[name="notification-sound-enabled"]');
+            if (soundEnabledMeta) {
+                soundEnabledMeta.setAttribute('content', newSoundSetting);
+            }
+            
+            const soundToggleText = document.getElementById('sound-toggle-text');
+            if (soundToggleText) {
+                soundToggleText.textContent = newSoundSetting === 'true' ? 'Звуки уведомлений' : 'Звуки отключены';
+            }
+            
+            showNotification(`Звуки уведомлений ${newSoundSetting === 'true' ? 'включены' : 'отключены'}`, 'info');
+            
+            // Тестируем звук если включили
+            if (newSoundSetting === 'true') {
+                setTimeout(() => {
+                    playNotificationSound('success');
+                }, 500);
+            }
+        }
+        
+        // Initialize sound setting on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const soundSetting = localStorage.getItem('notificationSound');
+            const soundToggleText = document.getElementById('sound-toggle-text');
+            
+            // Синхронизируем meta-тег с localStorage
+            const soundEnabledMeta = document.querySelector('meta[name="notification-sound-enabled"]');
+            if (soundEnabledMeta && soundSetting !== null) {
+                soundEnabledMeta.setAttribute('content', soundSetting);
+            }
+            
+            if (soundToggleText) {
+                soundToggleText.textContent = soundSetting === 'false' ? 'Звуки отключены' : 'Звуки уведомлений';
+            }
+            
+            // Initialize version system
+            initVersionSystem();
+        });
+
+        // Prevent scroll to top on pagination clicks
+        function preventScrollOnPagination() {
+            const paginationLinks = document.querySelectorAll('.pagination a');
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Only prevent default for non-disabled links
+                    if (!this.classList.contains('disabled')) {
+                        e.preventDefault();
+                        
+                        // Store current scroll position
+                        const currentScrollY = window.scrollY;
+                        
+                        // Get the href and navigate without scrolling
+                        const href = this.getAttribute('href');
+                        if (href) {
+                            // Check if this is an AJAX request (has data-target)
+                            const target = this.getAttribute('data-target');
+                            
+                            if (target) {
+                                // AJAX request - fetch content and update
+                                fetch(href)
+                                    .then(response => response.text())
+                                    .then(html => {
+                                        const targetElement = document.querySelector(target);
+                                        if (targetElement) {
+                                            targetElement.innerHTML = html;
+                                            // Restore scroll position after content update
+                                            window.scrollTo(0, currentScrollY);
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Pagination fetch error:', error);
+                                        // Fallback to regular navigation
+                                        window.location.href = href;
+                                    });
+                            } else {
+                                // Regular navigation - prevent scroll to top
+                                window.history.pushState(null, null, href);
+                                window.location.href = href;
+                                
+                                // Restore scroll position after navigation
+                                window.addEventListener('load', function() {
+                                    window.scrollTo(0, currentScrollY);
+                                }, { once: true });
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // Initialize pagination prevention when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            preventScrollOnPagination();
+            
+            // Add click handler for modal overlay
+            const modal = document.getElementById('speedtestRunningModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        if (typeof hideSpeedTestRunning === 'function') {
+                            hideSpeedTestRunning();
+                        }
+                    }
+                });
+            }
+        });
+
+        // Version System
+        function initVersionSystem() {
+            const versionInfo = document.getElementById('version-info');
+            const checkUpdatesBtn = document.getElementById('check-updates');
+            
+            if (!versionInfo || !checkUpdatesBtn) {
+                return;
+            }
+            
+            // Load current version
+            loadCurrentVersion();
+            
+            // Add click handlers
+            versionInfo.addEventListener('click', () => checkForUpdates(true));
+            checkUpdatesBtn.addEventListener('click', () => checkForUpdates(true));
+            
+            // Check for updates on page load (with delay to avoid blocking)
+            setTimeout(() => {
+                checkForUpdates();
+            }, 2000);
+        }
+        
+        function loadCurrentVersion() {
+            fetch('/api/version?' + Date.now()) // Добавляем timestamp для избежания кэширования
+                .then(response => response.json())
+                .then(data => {
+                    if (data.current_version) {
+                        const versionInfo = document.getElementById('version-info');
+                        if (versionInfo) {
+                            versionInfo.textContent = `v${data.current_version}`;
+                            versionInfo.setAttribute('data-current-version', data.current_version);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading version:', error);
+                    // Fallback на случай ошибки API
+                    const versionInfo = document.getElementById('version-info');
+                    if (versionInfo && versionInfo.textContent === 'loading...') {
+                        versionInfo.textContent = 'v1.3.0';
+                    }
+                });
+        }
+        
+        function checkForUpdates(isManual = false) {
+            const checkUpdatesBtn = document.getElementById('check-updates');
+            const versionInfo = document.getElementById('version-info');
+            
+            if (checkUpdatesBtn) {
+                checkUpdatesBtn.disabled = true;
+                checkUpdatesBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M12 3v9l4-4"/></svg>';
+                checkUpdatesBtn.style.animation = 'spin 1s linear infinite';
+            }
+            
+            fetch('/api/version/check-updates')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        if (isManual) {
+                            showNotification('Ошибка проверки обновлений: ' + data.error, 'error');
+                        }
+                        return;
+                    }
+                    
+                    if (data.update_available) {
+                        showUpdateAvailable(data);
+                    } else {
+                        // Показываем уведомление только при ручной проверке
+                        if (isManual) {
+                            showNotification('У вас установлена последняя версия', 'success');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking updates:', error);
+                    if (isManual) {
+                        showNotification('Ошибка при проверке обновлений', 'error');
+                    }
+                })
+                .finally(() => {
+                    if (checkUpdatesBtn) {
+                        checkUpdatesBtn.disabled = false;
+                        checkUpdatesBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M12 3v9l4-4"/></svg>';
+                        checkUpdatesBtn.style.animation = '';
+                    }
+                });
+        }
+        
+        function showUpdateAvailable(data) {
+            const versionInfo = document.getElementById('version-info');
+            if (versionInfo) {
+                versionInfo.classList.add('update-available');
+                versionInfo.title = `Доступна новая версия ${data.latest_version}`;
+            }
+            
+            const updateMessage = `
+                <div style="text-align: left;">
+                    <h4>🚀 Доступно обновление!</h4>
+                    <p><strong>Текущая версия:</strong> v${data.current_version}</p>
+                    <p><strong>Новая версия:</strong> v${data.latest_version}</p>
+                    ${data.latest_name ? `<p><strong>Название:</strong> ${data.latest_name}</p>` : ''}
+                    ${data.latest_body ? `<p><strong>Описание:</strong><br>${data.latest_body.substring(0, 200)}${data.latest_body.length > 200 ? '...' : ''}</p>` : ''}
+                    <p><strong>Опубликовано:</strong> ${new Date(data.published_at).toLocaleDateString('ru-RU')}</p>
+                </div>
+            `;
+            
+            showNotification(updateMessage, 'info', 10000);
+            
+            // Show update button
+            setTimeout(() => {
+                const updateBtn = document.createElement('button');
+                updateBtn.className = 'update-btn';
+                updateBtn.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                        <path d="M12 3v9l4-4"/>
+                    </svg>
+                    <span>Обновить сейчас</span>
+                `;
+                updateBtn.style.cssText = `
+                    margin-top: 15px;
+                    padding: 12px 24px;
+                    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+                    border: none;
+                    border-radius: 12px;
+                    color: white;
+                    font-weight: 600;
+                    font-size: 14px;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    transition: all 0.3s ease;
+                    box-shadow: 0 4px 15px rgba(174, 62, 201, 0.3);
+                    width: 100%;
+                    justify-content: center;
+                `;
+                
+                // Добавляем hover эффект
+                updateBtn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 6px 20px rgba(174, 62, 201, 0.4)';
+                });
+                
+                updateBtn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 4px 15px rgba(174, 62, 201, 0.3)';
+                });
+                
+                updateBtn.onclick = () => updateProject();
+                
+                const notification = document.querySelector('.notification:last-child');
+                if (notification) {
+                    notification.appendChild(updateBtn);
+                }
+            }, 1000);
+        }
+        
+        function updateProject() {
+            if (!confirm('Вы уверены, что хотите обновить проект? Это может занять некоторое время.')) {
+                return;
+            }
+            
+            const updateBtn = event.target;
+            updateBtn.disabled = true;
+            updateBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
+                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                    <path d="M12 3v9l4-4"/>
+                </svg>
+                <span>Обновление...</span>
+            `;
+            updateBtn.style.opacity = '0.7';
+            updateBtn.style.cursor = 'not-allowed';
+            
+            // Получаем CSRF токен
+            const csrfToken = document.querySelector('meta[name=csrf-token]')?.getAttribute('content') || 
+                             document.querySelector('input[name=csrf_token]')?.value ||
+                             document.querySelector('[name=csrf_token]')?.value;
+            
+            fetch('/api/version/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification('✅ ' + data.message, 'success');
+                            
+                            // Если есть сообщение о перезапуске контейнера, увеличиваем время ожидания
+                            if (data.message.includes('Контейнер перезапускается')) {
+                                setTimeout(() => {
+                                    showNotification('🔄 Контейнер перезапускается, обновление страницы через 10 секунд...', 'info');
+                                    setTimeout(() => {
+                                        location.reload();
+                                    }, 10000);
+                                }, 2000);
+                            } else {
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 3000);
+                            }
+                        } else {
+                            let errorMessage = data.message;
+                            if (errorMessage.includes('Git не найден')) {
+                                errorMessage += '\n\n💡 Решение: Пересоберите Docker контейнер с обновленным Dockerfile';
+                            } else if (errorMessage.includes('не удалось обновить даже принудительно')) {
+                                errorMessage += '\n\n💡 Система попыталась принудительно обновить, но не смогла. Проверьте права доступа к git репозиторию.';
+                            } else if (errorMessage.includes('не является Git репозиторием')) {
+                                errorMessage += '\n\n💡 Проект не является git репозиторием. Обновление невозможно.';
+                            }
+                            showNotification('❌ ' + errorMessage, 'error');
+                        }
+                    })
+            .catch(error => {
+                console.error('Error updating project:', error);
+                showNotification('Ошибка при обновлении проекта', 'error');
+            })
+            .finally(() => {
+                updateBtn.disabled = false;
+                updateBtn.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                        <path d="M12 3v9l4-4"/>
+                    </svg>
+                    <span>Обновить сейчас</span>
+                `;
+                updateBtn.style.opacity = '1';
+                updateBtn.style.cursor = 'pointer';
+            });
+        }
+        </script>
+    {% block extra_scripts %}{% endblock %}
+    </body>
+</html>
